@@ -12,11 +12,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.habittracker.data.PrefsStorage
 import com.example.habittracker.data.model.MoodEntry
 import com.example.habittracker.databinding.FragmentMoodBinding
+import com.example.habittracker.util.MoodChartUtils
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
-import java.util.Calendar
 import java.util.UUID
 
 class MoodFragment : Fragment() {
@@ -94,46 +94,25 @@ class MoodFragment : Fragment() {
     }
 
     private fun updateChart() {
-        val cal = Calendar.getInstance()
-        cal.add(Calendar.DAY_OF_YEAR, -6)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        val start = cal.timeInMillis
+        val dailyScores = MoodChartUtils.buildDailyScores(
+            moods = storage.getMoods(),
+            nowMillis = System.currentTimeMillis()
+        )
 
-        val moods = storage.getMoods()
-        val dayToScore = mutableMapOf<Long, Float>()
-        for (i in 0..6) {
-            val day = start + i * 24 * 60 * 60 * 1000L
-            dayToScore[day] = 0f
+        val entries = dailyScores.mapIndexed { index, score ->
+            Entry(index.toFloat(), score)
         }
-        moods.forEach { m ->
-            val day = ((m.timestampMillis - start) / (24 * 60 * 60 * 1000L)).coerceIn(0, 6)
-            val key = start + day * 24 * 60 * 60 * 1000L
-            dayToScore[key] = (dayToScore[key] ?: 0f) + emojiScore(m.emoji)
-        }
-        val entries = dayToScore.toSortedMap().entries.mapIndexed { idx, e -> Entry(idx.toFloat(), e.value) }
+
         val dataSet = LineDataSet(entries, "Mood Score").apply {
             setDrawCircles(true)
             lineWidth = 2f
         }
+
         binding.chartMood.data = LineData(dataSet)
         binding.chartMood.xAxis.position = XAxis.XAxisPosition.BOTTOM
         binding.chartMood.axisRight.isEnabled = false
         binding.chartMood.description.isEnabled = false
         binding.chartMood.invalidate()
-    }
-
-    private fun emojiScore(emoji: String): Float {
-        return when (emoji) {
-            "😀" -> 5f
-            "🙂" -> 4f
-            "😐" -> 3f
-            "🙁" -> 2f
-            "😢" -> 1f
-            else -> 3f
-        }
     }
 
     private fun buildWeeklySummary(): String {
@@ -147,5 +126,3 @@ class MoodFragment : Fragment() {
         _binding = null
     }
 }
-
-
