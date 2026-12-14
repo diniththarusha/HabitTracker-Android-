@@ -10,6 +10,7 @@ import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.data.model.MoodEntry
 import com.example.habittracker.databinding.FragmentMoodBinding
 import com.example.habittracker.util.MoodChartUtils
 import com.github.mikephil.charting.components.XAxis
@@ -125,5 +126,3 @@ class MoodFragment : Fragment() {
         _binding = null
     }
 }
-
-
