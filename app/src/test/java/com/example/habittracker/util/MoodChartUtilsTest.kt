@@ -163,4 +163,15 @@ class MoodChartUtilsTest {
         assertEquals(4f, scores[5], 0.001f)
         assertEquals(0f, scores[6], 0.001f)
     }
+
+    @Test
+    fun buildDailyScores_usesNeutralScoreForUnknownEmoji() {
+        val scores = MoodChartUtils.buildDailyScores(
+            moods = listOf(mood(0, "🤔")),
+            nowMillis = timestamp(0),
+            timeZone = utc
+        )
+
+        assertEquals(3f, scores[6], 0.001f)
+    }
 }
