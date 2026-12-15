@@ -10,6 +10,7 @@ import com.example.habittracker.data.PrefsStorage
 import com.example.habittracker.data.model.Habit
 import com.example.habittracker.databinding.FragmentHabitsBinding
 import com.example.habittracker.util.DateUtils
+import com.example.habittracker.util.HabitNoteUtils
 import com.example.habittracker.widget.HabitWidgetProvider
 import java.util.UUID
 
@@ -45,6 +46,8 @@ class HabitsFragment : Fragment() {
                     storage.saveHabits(habits)
                     refresh()
                     HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+                    // The completion is already saved above; the note prompt is optional.
+                    if (updated.completedDates.contains(today)) promptForNote(updated, today)
                 }
             },
             onDelete = { habit ->
@@ -53,7 +56,14 @@ class HabitsFragment : Fragment() {
                 refresh()
                 HabitWidgetProvider.sendRefreshBroadcast(requireContext())
             },
-            onHistory = { habit -> HabitHistoryDialog(requireContext(), habit).show() },
+            onHistory = { habit ->
+                HabitHistoryDialog(
+                    context = requireContext(),
+                    habit = habit,
+                    loadHabit = { storage.getHabits().firstOrNull { it.id == habit.id } },
+                    onNoteChanged = { dateKey, note -> saveNote(habit.id, dateKey, note) }
+                ).show()
+            },
             onEdit = { habit, newTitle ->
                 val habits = storage.getHabits()
                 val idx = habits.indexOfFirst { it.id == habit.id }
@@ -82,6 +92,31 @@ class HabitsFragment : Fragment() {
         }
 
         refresh()
+    }
+
+    private fun promptForNote(habit: Habit, dateKey: String) {
+        HabitNoteDialog.show(
+            context = requireContext(),
+            habitTitle = habit.title,
+            initialNote = HabitNoteUtils.noteFor(habit.completionNotes, habit.completedDates, dateKey),
+            negativeLabelRes = com.example.habittracker.R.string.action_skip,
+            onSave = { text -> saveNote(habit.id, dateKey, text) }
+        )
+    }
+
+    /** Saves or deletes (blank text) a note without touching the habit's completions. */
+    private fun saveNote(habitId: String, dateKey: String, text: String) {
+        val habits = storage.getHabits()
+        val idx = habits.indexOfFirst { it.id == habitId }
+        if (idx < 0) return
+        val habit = habits[idx]
+        habits[idx] = habit.copy(
+            completionNotes = HabitNoteUtils.withNote(
+                habit.completionNotes, habit.completedDates, dateKey, text
+            )
+        )
+        storage.saveHabits(habits)
+        if (_binding != null) refresh()
     }
 
     private fun refresh() {
