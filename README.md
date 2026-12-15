@@ -23,7 +23,6 @@ Here is a glimpse of the application's user interface:
 |:---:|:---:|:---:|
 | <img src="screenshots/home.png" width="250" alt="Home Screen"> | <img src="screenshots/habits.png" width="250" alt="Habit Tracker"> | <img src="screenshots/mood.png" width="250" alt="Mood Tracker"> |
 
-
 ---
 
 ## 📱 Key Features
@@ -71,46 +70,51 @@ Follow these steps to get the project up and running on your local machine.
 ### Installation
 
 1. **Clone the repository**
+
    Open your terminal/command prompt and run:
+
    ```bash
-   git clone [https://github.com/your-username/your-repo-name.git](https://github.com/your-username/your-repo-name.git)
-   
+   git clone https://github.com/diniththarusha/HabitTracker-Android-.git
+   ```
+
 2. **Open in Android Studio**
 
-Launch Android Studio.
+   Launch Android Studio.
 
-Select "Open" or "Open an Existing Project".
+   Select "Open" or "Open an Existing Project".
 
-Navigate to the folder where you cloned the repository and select it.
+   Navigate to the folder where you cloned the repository and select it.
 
 3. **Sync Gradle**
 
-Once the project opens, Android Studio should automatically start syncing the Gradle files.
+   Once the project opens, Android Studio should automatically start syncing the Gradle files.
 
-If it doesn't, go to File > Sync Project with Gradle Files.
+   If it doesn't, go to File > Sync Project with Gradle Files.
 
 4. **Run the Application**
 
-Connect your physical Android device via USB or create a Virtual Device (AVD).
+   Connect your physical Android device via USB or create a Virtual Device (AVD).
 
-Click the green Run button (▶️) in the toolbar or press Shift + F10.
+   Click the green Run button (▶️) in the toolbar or press Shift + F10.
 
-**⚠️ Troubleshooting**
+### Troubleshooting
+
 If you encounter build errors:
 
-Clean Project: Go to ```Build > Clean Project.```
+* **Clean Project:** Go to Build > Clean Project.
+* **Rebuild Project:** Go to Build > Rebuild Project.
+* **Invalidate Caches:** Go to File > Invalidate Caches / Restart.
 
-Rebuild Project: Go to ```Build > Rebuild Project.```
+---
 
-Invalid Cache: Go to ```File > Invalidate Caches / Restart.```
+## 👨‍💻 Author
 
-**👨‍💻 Author**
+**Dinith Tharusha**
 
-Dinith Tharusha 
 Undergraduate – Information Technology
 
 Passionate about web and software development
 
-**📄 License**
+## 📄 License
 
 This project is for educational purposes.
