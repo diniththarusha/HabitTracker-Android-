@@ -13,6 +13,7 @@ import com.example.habittracker.data.PrefsStorage
 import com.example.habittracker.data.model.MoodEntry
 import com.example.habittracker.databinding.FragmentMoodBinding
 import com.example.habittracker.util.MoodChartUtils
+import com.example.habittracker.util.MoodSummaryUtils
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
@@ -116,7 +117,10 @@ class MoodFragment : Fragment() {
     }
 
     private fun buildWeeklySummary(): String {
-        val moods = storage.getMoods().sortedByDescending { it.timestampMillis }.take(7)
+        val moods = MoodSummaryUtils.recentEntries(
+            moods = storage.getMoods(),
+            nowMillis = System.currentTimeMillis()
+        )
         val lines = moods.map { "${it.emoji} - ${it.note}".trim() }
         return "My week in moods:\n" + lines.joinToString("\n")
     }
