@@ -53,6 +53,7 @@ class HabitsFragment : Fragment() {
                 refresh()
                 HabitWidgetProvider.sendRefreshBroadcast(requireContext())
             },
+            onHistory = { habit -> HabitHistoryDialog(requireContext(), habit).show() },
             onEdit = { habit, newTitle ->
                 val habits = storage.getHabits()
                 val idx = habits.indexOfFirst { it.id == habit.id }
