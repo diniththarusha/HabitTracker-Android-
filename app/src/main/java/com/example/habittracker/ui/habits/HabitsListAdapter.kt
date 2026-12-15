@@ -49,6 +49,7 @@ class HabitsListAdapter(
         holder.binding.checkboxToday.setOnClickListener { onToggleToday(item) }
         holder.binding.buttonDelete.setOnClickListener { onDelete(item) }
         holder.binding.buttonHistory.setOnClickListener { onHistory(item) }
+        holder.binding.buttonHistory.setOnClickListener { onHistory(item) }
         holder.binding.buttonEdit.setOnClickListener {
             val newTitle = holder.binding.editTitle.text?.toString()?.trim().orEmpty()
             if (newTitle.isNotEmpty() && newTitle != item.title) {
