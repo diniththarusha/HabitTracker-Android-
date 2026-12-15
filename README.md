@@ -106,7 +106,7 @@ Invalid Cache: Go to ```File > Invalidate Caches / Restart.```
 
 **👨‍💻 Author**
 
-Dinith Tharusha
+Dinith Tharusha 
 Undergraduate – Information Technology
 
 Passionate about web and software development
