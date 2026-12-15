@@ -14,7 +14,8 @@ import com.example.habittracker.util.HabitStreakUtils
 class HabitsListAdapter(
     private val onToggleToday: (Habit) -> Unit,
     private val onDelete: (Habit) -> Unit,
-    private val onEdit: (Habit, String) -> Unit
+    private val onEdit: (Habit, String) -> Unit,
+    private val onHistory: (Habit) -> Unit
 ) : ListAdapter<Habit, HabitsListAdapter.VH>(Diff) {
 
     object Diff : DiffUtil.ItemCallback<Habit>() {
@@ -47,6 +48,7 @@ class HabitsListAdapter(
 
         holder.binding.checkboxToday.setOnClickListener { onToggleToday(item) }
         holder.binding.buttonDelete.setOnClickListener { onDelete(item) }
+        holder.binding.buttonHistory.setOnClickListener { onHistory(item) }
         holder.binding.buttonEdit.setOnClickListener {
             val newTitle = holder.binding.editTitle.text?.toString()?.trim().orEmpty()
             if (newTitle.isNotEmpty() && newTitle != item.title) {
