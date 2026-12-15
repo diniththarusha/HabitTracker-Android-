@@ -13,6 +13,8 @@
     <string name="action_save">Save</string>
     <string name="label_today_progress">%1$d%% today</string>
     <string name="label_today_progress_initial">0% today</string>
+    <string name="label_habit_streak">🔥 %1$d current · 🏆 %2$d best</string>
+    <string name="label_habit_streak_initial">🔥 0 current · 🏆 0 best</string>
 
     <!-- Mood -->
     <string name="prompt_how_feel">How do you feel?</string>

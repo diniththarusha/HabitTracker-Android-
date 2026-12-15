@@ -5,8 +5,11 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.example.habittracker.R
 import com.example.habittracker.data.model.Habit
 import com.example.habittracker.databinding.ItemHabitBinding
+import com.example.habittracker.util.DateUtils
+import com.example.habittracker.util.HabitStreakUtils
 
 class HabitsListAdapter(
     private val onToggleToday: (Habit) -> Unit,
@@ -29,7 +32,19 @@ class HabitsListAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = getItem(position)
         holder.binding.textTitle.text = item.title
-        holder.binding.checkboxToday.isChecked = item.completedDates.contains(com.example.habittracker.util.DateUtils.todayKey())
+        holder.binding.checkboxToday.isChecked =
+            item.completedDates.contains(DateUtils.todayKey())
+
+        val streak = HabitStreakUtils.calculate(
+            completedDates = item.completedDates,
+            todayKey = DateUtils.todayKey()
+        )
+        holder.binding.textStreak.text = holder.itemView.context.getString(
+            R.string.label_habit_streak,
+            streak.current,
+            streak.longest
+        )
+
         holder.binding.checkboxToday.setOnClickListener { onToggleToday(item) }
         holder.binding.buttonDelete.setOnClickListener { onDelete(item) }
         holder.binding.buttonEdit.setOnClickListener {
@@ -40,5 +55,3 @@ class HabitsListAdapter(
         }
     }
 }
-
-
