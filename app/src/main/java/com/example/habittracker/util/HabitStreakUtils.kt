@@ -30,38 +30,33 @@ object HabitStreakUtils {
         fun parseDate(key: String): Long? {
             val position = ParsePosition(0)
             val date = formatter.parse(key, position) ?: return null
-            if (position.index != key.length) return null
-            // Require canonical yyyy-MM-dd input, not alternate representations.
-            if (formatter.format(date) != key) return null
+            if (position.index != key.length || formatter.format(date) != key) return null
             return date.time
         }
 
         fun dateKey(millis: Long): String = formatter.format(millis)
 
-        fun addDays(millis: Long, amount: Int): Long {
-            return Calendar.getInstance(timeZone).apply {
+        fun addDays(millis: Long, amount: Int): Long =
+            Calendar.getInstance(timeZone).apply {
                 timeInMillis = millis
                 add(Calendar.DAY_OF_YEAR, amount)
             }.timeInMillis
-        }
 
         val todayMillis = parseDate(todayKey) ?: return HabitStreak(0, 0)
         val validDates = completedDates.mapNotNull(::parseDate).toSet()
         if (validDates.isEmpty()) return HabitStreak(0, 0)
 
-        val currentStart = when {
+        val currentStart: Long? = when {
             todayMillis in validDates -> todayMillis
             addDays(todayMillis, -1) in validDates -> addDays(todayMillis, -1)
             else -> null
         }
 
         var current = 0
-        if (currentStart != null) {
-            var cursor = currentStart
-            while (cursor in validDates) {
-                current++
-                cursor = addDays(cursor, -1)
-            }
+        var cursor: Long? = currentStart
+        while (cursor != null && cursor in validDates) {
+            current++
+            cursor = addDays(cursor, -1)
         }
 
         val sortedDates = validDates.sorted()
