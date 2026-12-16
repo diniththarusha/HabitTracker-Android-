@@ -138,6 +138,16 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <TextView
+            android:id="@+id/text_empty_habits"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="18dp"
+            android:gravity="center"
+            android:text="@string/habits_empty_state"
+            android:textColor="@color/textSecondary"
+            android:textSize="14sp" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_habits"
             android:layout_width="match_parent"
