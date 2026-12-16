@@ -59,6 +59,8 @@ class SettingsFragment : Fragment() {
                     else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
                 }
                 AppCompatDelegate.setDefaultNightMode(mode)
+                scheduleHydrationWorker(storage.getHydrationIntervalMinutes())
+                requireActivity().recreate()
             }
         }.onFailure {
             Toast.makeText(requireContext(), getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
