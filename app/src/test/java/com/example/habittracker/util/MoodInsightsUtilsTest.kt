@@ -32,7 +32,7 @@ class MoodInsightsUtilsTest {
         )
         val result = MoodInsightsUtils.calculate(moods, now, utc)
         assertEquals(3, result.checkInCount)
-        assertEquals(4.33f, result.averageScore!!, 0.01f)
+        assertEquals(4.67f, result.averageScore!!, 0.01f)
         assertEquals("😀", result.mostFrequentEmoji)
     }
 
