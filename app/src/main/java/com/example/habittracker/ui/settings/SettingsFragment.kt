@@ -1,6 +1,8 @@
 package com.example.habittracker.ui.settings
 
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +22,49 @@ class SettingsFragment : Fragment() {
 
     private lateinit var storage: PrefsStorage
 
+    private val createBackupDocument = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        runCatching {
+            requireContext().contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
+                it.write(storage.createBackupJson())
+            } ?: error("Unable to open backup destination")
+        }.onSuccess {
+            Toast.makeText(requireContext(), getString(com.example.habittracker.R.string.backup_export_success), Toast.LENGTH_LONG).show()
+        }.onFailure {
+            Toast.makeText(requireContext(), getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private val openBackupDocument = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        val result = runCatching {
+            val json = requireContext().contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: error("Unable to read backup file")
+            storage.restoreBackupJson(json)
+        }
+        result.onSuccess { restored ->
+            val message = when {
+                restored -> com.example.habittracker.R.string.backup_import_success
+                else -> com.example.habittracker.R.string.backup_invalid_file
+            }
+            Toast.makeText(requireContext(), getString(message), Toast.LENGTH_LONG).show()
+            if (restored) {
+                val mode = when (storage.getThemeMode()) {
+                    PrefsStorage.THEME_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+                    PrefsStorage.THEME_DARK -> AppCompatDelegate.MODE_NIGHT_YES
+                    else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                }
+                AppCompatDelegate.setDefaultNightMode(mode)
+            }
+        }.onFailure {
+            Toast.makeText(requireContext(), getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
@@ -33,6 +78,7 @@ class SettingsFragment : Fragment() {
 
         setupAppearanceSettings()
         setupHydrationSettings()
+        setupBackupSettings()
     }
 
     private fun setupAppearanceSettings() {
@@ -69,6 +115,15 @@ class SettingsFragment : Fragment() {
             val minutes = binding.numberPicker.value
             storage.setHydrationIntervalMinutes(minutes)
             scheduleHydrationWorker(minutes)
+        }
+    }
+
+    private fun setupBackupSettings() {
+        binding.buttonExportBackup.setOnClickListener {
+            createBackupDocument.launch("HabitTracker-backup.json")
+        }
+        binding.buttonImportBackup.setOnClickListener {
+            openBackupDocument.launch(arrayOf("application/json", "text/json", "text/plain"))
         }
     }
 

@@ -55,6 +55,21 @@ class PrefsStorage(context: Context) {
         prefs.edit().putString(KEY_THEME_MODE, safeMode).apply()
     }
 
+    fun createBackupJson(): String = BackupCodec.encode(
+        getHabits(), getMoods(), getHydrationIntervalMinutes(), getThemeMode()
+    )
+
+    /** Invalid files are rejected before any preference is changed. */
+    fun restoreBackupJson(json: String): Boolean {
+        val backup = BackupCodec.decode(json) ?: return false
+        return prefs.edit()
+            .putString(KEY_HABITS, gson.toJson(backup.habits))
+            .putString(KEY_MOODS, gson.toJson(backup.moods))
+            .putInt(KEY_HYDRATION_MINUTES, backup.hydrationIntervalMinutes)
+            .putString(KEY_THEME_MODE, backup.themeMode)
+            .commit()
+    }
+
     companion object {
         private const val KEY_HABITS = "habits_json"
         private const val KEY_MOODS = "moods_json"

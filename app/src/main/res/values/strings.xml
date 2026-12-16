@@ -22,4 +22,12 @@
     <string name="dashboard_monthly_empty">Your monthly report will appear after you schedule habits.</string>
     <string name="dashboard_monthly_best">Top habit: %1$s · %2$d%% completion</string>
     <string name="dashboard_monthly_no_best">Keep going to discover your strongest habit.</string>
+    <string name="backup_title">Backup &amp; restore</string>
+    <string name="backup_description">Save a copy of your habits, completion notes, mood history, reminder interval and appearance settings as a JSON file. Restoring replaces the current saved habits and moods.</string>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_import">Restore from backup</string>
+    <string name="backup_export_success">Backup exported successfully.</string>
+    <string name="backup_import_success">Backup restored successfully.</string>
+    <string name="backup_invalid_file">This backup is invalid or uses an unsupported version. Your data was not changed.</string>
+    <string name="backup_operation_failed">Backup operation failed. Please try again.</string>
 </resources>
