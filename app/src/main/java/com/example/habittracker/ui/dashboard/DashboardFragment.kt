@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.habittracker.R
 import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.databinding.FragmentDashboardBinding
 import com.example.habittracker.util.DateUtils
 import com.example.habittracker.util.HabitProgressUtils
@@ -47,9 +48,9 @@ class DashboardFragment : Fragment() {
     }
 
     private fun renderDashboard() {
-        val storage = PrefsStorage(requireContext())
-        val habits = storage.getHabits()
-        val moods = storage.getMoods()
+        val repository = PrefsHabitTrackerRepository(PrefsStorage(requireContext()))
+        val habits = repository.getHabits()
+        val moods = repository.getMoods()
         val today = DateUtils.todayKey()
         val progress = HabitProgressUtils.calculate(habits, today)
         val currentStreak = habits.maxOfOrNull { HabitStreakUtils.calculate(it.completedDates, today).current } ?: 0
