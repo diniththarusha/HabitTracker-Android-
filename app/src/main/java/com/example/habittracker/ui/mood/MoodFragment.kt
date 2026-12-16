@@ -10,6 +10,8 @@ import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.data.HabitTrackerRepository
+import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.data.model.MoodEntry
 import com.example.habittracker.databinding.FragmentMoodBinding
 import com.example.habittracker.util.MoodChartUtils
@@ -24,7 +26,7 @@ class MoodFragment : Fragment() {
     private var _binding: FragmentMoodBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var storage: PrefsStorage
+    private lateinit var storage: HabitTrackerRepository
     private lateinit var adapter: MoodListAdapter
     private var selectedEmoji: String = "🙂"
 
@@ -37,7 +39,7 @@ class MoodFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        storage = PrefsStorage(requireContext())
+        storage = PrefsHabitTrackerRepository(PrefsStorage(requireContext()))
 
         setupEmojiPicker()
 
