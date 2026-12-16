@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/habittracker-2.0-adaptive
   pull_request:
     branches:
       - main
