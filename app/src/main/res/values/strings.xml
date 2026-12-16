@@ -45,4 +45,6 @@
     <string name="habits_empty_state">Your habit list is ready for a fresh start. Add a habit above to begin.</string>
     <string name="mood_empty_state">No check-ins yet. Choose how you feel above to create your first entry.</string>
     <string name="select_mood_accessibility">Select mood %1$s</string>
+    <string name="mood_insights_empty">Your weekly insights will appear after your first check-in.</string>
+    <string name="mood_insights_summary">%1$d check-ins this week · Average mood %2$.1f/5 · Most frequent %3$s</string>
 </resources>

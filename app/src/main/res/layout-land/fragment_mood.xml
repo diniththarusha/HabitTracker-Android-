@@ -43,6 +43,15 @@
             android:text="Log Mood"
             android:paddingTop="8dp" />
 
+        <TextView
+            android:id="@+id/text_mood_insights"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="@string/mood_insights_empty"
+            android:textColor="@color/textSecondary"
+            android:textSize="13sp" />
+
         <com.github.mikephil.charting.charts.LineChart
             android:id="@+id/chart_mood"
             android:layout_width="match_parent"

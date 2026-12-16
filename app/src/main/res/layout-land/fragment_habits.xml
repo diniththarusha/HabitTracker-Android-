@@ -110,14 +110,7 @@
                     android:textColor="@color/textSecondary"
                     android:textSize="13sp" />
 
-                    <TextView
-                        android:id="@+id/text_progress_detail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:text="@string/habits_progress_empty"
-                        android:textColor="@color/textSecondary"
-                        android:textSize="13sp" />
+
 
                 <ProgressBar
                     android:id="@+id/progress_bar"

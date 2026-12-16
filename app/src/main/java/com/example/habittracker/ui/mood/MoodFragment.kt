@@ -125,6 +125,20 @@ class MoodFragment : Fragment() {
         adapter.submitList(moods)
         binding.textEmptyMoods.visibility = if (moods.isEmpty()) View.VISIBLE else View.GONE
         binding.recyclerMoods.visibility = if (moods.isEmpty()) View.GONE else View.VISIBLE
+        val insights = com.example.habittracker.util.MoodInsightsUtils.calculate(
+            moods = moods,
+            nowMillis = System.currentTimeMillis()
+        )
+        binding.textMoodInsights.text = if (insights.checkInCount == 0) {
+            getString(com.example.habittracker.R.string.mood_insights_empty)
+        } else {
+            getString(
+                com.example.habittracker.R.string.mood_insights_summary,
+                insights.checkInCount,
+                insights.averageScore,
+                insights.mostFrequentEmoji
+            )
+        }
         updateChart()
     }
 
