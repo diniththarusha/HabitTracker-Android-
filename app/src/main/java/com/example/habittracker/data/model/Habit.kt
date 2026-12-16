@@ -13,5 +13,7 @@ data class Habit(
      * without running Kotlin default values, so the field is `null` for them. Always go
      * through [com.example.habittracker.util.HabitNoteUtils] rather than reading it directly.
      */
-    val completionNotes: Map<String, String>? = null
+    val completionNotes: Map<String, String>? = null,
+    // Null means every day; this also keeps older Gson records compatible.
+    val scheduledDays: Set<Int>? = null
 )

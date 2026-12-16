@@ -10,8 +10,9 @@ data class HabitProgress(
 
 object HabitProgressUtils {
     fun calculate(habits: List<Habit>, todayKey: String): HabitProgress {
-        val total = habits.size
-        val completed = habits.count { it.completedDates.contains(todayKey) }
+        val dueHabits = habits.filter { HabitScheduleUtils.isDueOn(it, todayKey) }
+        val total = dueHabits.size
+        val completed = dueHabits.count { it.completedDates.contains(todayKey) }
         val percentage = if (total == 0) 0 else (completed * 100) / total
         return HabitProgress(
             totalHabits = total,
