@@ -126,7 +126,9 @@
         android:text="Recent check-ins"
         android:textColor="@color/textPrimary"
         android:textSize="17sp"
-        android:textStyle="bold" />    <TextView
+        android:textStyle="bold" />
+
+    <TextView
         android:id="@+id/text_empty_moods"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
