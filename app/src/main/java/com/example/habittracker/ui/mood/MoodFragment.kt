@@ -81,7 +81,7 @@ class MoodFragment : Fragment() {
                 text = emoji
                 textSize = 24f
                 gravity = android.view.Gravity.CENTER
-                setPadding(8)
+                setPadding(resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_padding))
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_size),
                     resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_size)
@@ -101,6 +101,7 @@ class MoodFragment : Fragment() {
             }
             binding.emojiContainer.addView(tv)
         }
+        updateEmojiSelection()
     }
 
     private fun updateEmojiSelection() {
