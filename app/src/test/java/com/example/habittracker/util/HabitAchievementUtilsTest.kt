@@ -45,8 +45,9 @@ class HabitAchievementUtilsTest {
     }
 
     @Test fun completionMilestoneCountsSavedCompletionDatesAcrossHabits() {
-        val habit = Habit("a", "Read", completedDates = (1..100).map { "2026-01-%02d".format(it.coerceAtMost(31)) }.toMutableSet())
+        val habit = Habit("a", "Read", completedDates = (1..100).map { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(1767225600000L + (it - 1) * 86400000L)) }.toMutableSet())
         val result = HabitAchievementUtils.calculate(listOf(habit), "2026-12-18")
-        assertTrue(result.first { it.id == "century" }.progress <= 100)
+        assertTrue(result.first { it.id == "century" }.unlocked)
+        assertEquals(100, result.first { it.id == "century" }.progress)
     }
 }

@@ -17,4 +17,9 @@
     <string name="dashboard_achievements_summary">%1$d of %2$d milestones unlocked</string>
     <string name="dashboard_achievement_progress">%1$d / %2$d</string>
     <string name="dashboard_achievement_unlocked">Unlocked</string>
+    <string name="dashboard_monthly_title">This month</string>
+    <string name="dashboard_monthly_summary">%1$d%% completion · %2$d of %3$d scheduled habits completed across %4$d active days</string>
+    <string name="dashboard_monthly_empty">Your monthly report will appear after you schedule habits.</string>
+    <string name="dashboard_monthly_best">Top habit: %1$s · %2$d%% completion</string>
+    <string name="dashboard_monthly_no_best">Keep going to discover your strongest habit.</string>
 </resources>

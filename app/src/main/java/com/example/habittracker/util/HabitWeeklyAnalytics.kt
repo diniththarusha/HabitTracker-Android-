@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import java.text.ParseException
 
 data class HabitDaySummary(val dateKey: String, val dayLabel: String, val dueCount: Int, val completedCount: Int, val percentage: Int)
 data class WeeklyHabitSummary(val days: List<HabitDaySummary>, val dueDays: Int, val completedDays: Int, val consistencyPercentage: Int, val totalCompletions: Int)
@@ -15,7 +16,8 @@ object HabitWeeklyAnalytics {
             isLenient = false
             this.timeZone = timeZone
         }
-        val today = formatter.parse(todayKey)?.takeIf { formatter.format(it) == todayKey }
+        val today = try { formatter.parse(todayKey) } catch (_: ParseException) { null }
+            ?.takeIf { formatter.format(it) == todayKey }
             ?: return WeeklyHabitSummary(emptyList(), 0, 0, 0, 0)
         val calendar = Calendar.getInstance(timeZone)
         val dayFormatter = SimpleDateFormat("EEE", Locale.getDefault()).apply { this.timeZone = timeZone }

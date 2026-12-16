@@ -19,6 +19,7 @@ import com.example.habittracker.util.HabitProgressUtils
 import com.example.habittracker.util.HabitAchievementUtils
 import com.example.habittracker.util.HabitStreakUtils
 import com.example.habittracker.util.HabitWeeklyAnalytics
+import com.example.habittracker.util.HabitMonthlyAnalytics
 import com.example.habittracker.util.MoodInsightsUtils
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -70,6 +71,15 @@ class DashboardFragment : Fragment() {
         } else {
             getString(R.string.dashboard_weekly_summary, weekly.consistencyPercentage, weekly.completedDays, weekly.dueDays)
         }
+        val monthly = HabitMonthlyAnalytics.calculate(habits, today)
+        binding.textMonthlySummary.text = if (monthly.dueCount == 0) {
+            getString(R.string.dashboard_monthly_empty)
+        } else {
+            getString(R.string.dashboard_monthly_summary, monthly.completionPercentage, monthly.completedCount, monthly.dueCount, monthly.activeDays)
+        }
+        binding.textMonthlyBest.text = monthly.bestHabitTitle?.let {
+            getString(R.string.dashboard_monthly_best, it, monthly.bestHabitPercentage)
+        } ?: getString(R.string.dashboard_monthly_no_best)
         val achievements = HabitAchievementUtils.calculate(habits, today)
         val unlockedCount = achievements.count { it.unlocked }
         binding.textAchievementSummary.text = getString(R.string.dashboard_achievements_summary, unlockedCount, achievements.size)
