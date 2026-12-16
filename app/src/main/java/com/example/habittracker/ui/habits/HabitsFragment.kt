@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.app.AlertDialog
+import java.util.Calendar
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.habittracker.data.PrefsStorage
@@ -11,6 +13,7 @@ import com.example.habittracker.data.model.Habit
 import com.example.habittracker.databinding.FragmentHabitsBinding
 import com.example.habittracker.util.DateUtils
 import com.example.habittracker.util.HabitNoteUtils
+import com.example.habittracker.util.HabitScheduleUtils
 import com.example.habittracker.widget.HabitWidgetProvider
 import java.util.UUID
 
@@ -56,6 +59,7 @@ class HabitsFragment : Fragment() {
                 refresh()
                 HabitWidgetProvider.sendRefreshBroadcast(requireContext())
             },
+            onSchedule = { habit -> showSchedulePicker(habit) },
             onHistory = { habit ->
                 HabitHistoryDialog(
                     context = requireContext(),
@@ -82,16 +86,45 @@ class HabitsFragment : Fragment() {
         binding.buttonAddHabit.setOnClickListener {
             val title = binding.inputHabitTitle.text?.toString()?.trim().orEmpty()
             if (title.isNotEmpty()) {
-                val habits = storage.getHabits()
-                habits.add(Habit(id = UUID.randomUUID().toString(), title = title))
-                storage.saveHabits(habits)
-                binding.inputHabitTitle.setText("")
-                refresh()
-                HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+                showSchedulePicker(Habit(id = UUID.randomUUID().toString(), title = title), isNewHabit = true)
             }
         }
 
         refresh()
+    }
+
+    private fun showSchedulePicker(habit: Habit, isNewHabit: Boolean = false) {
+        val labels = arrayOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        val calendarDays = intArrayOf(
+            Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY,
+            Calendar.THURSDAY, Calendar.FRIDAY, Calendar.SATURDAY, Calendar.SUNDAY
+        )
+        val selected = (habit.scheduledDays ?: HabitScheduleUtils.ALL_DAYS).toMutableSet()
+        val checked = BooleanArray(calendarDays.size) { calendarDays[it] in selected }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Choose habit days")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                if (isChecked) selected.add(calendarDays[which]) else selected.remove(calendarDays[which])
+            }
+            .setNegativeButton(com.example.habittracker.R.string.action_cancel, null)
+            .setPositiveButton(com.example.habittracker.R.string.action_save) { _, _ ->
+                if (selected.isEmpty()) {
+                    android.widget.Toast.makeText(requireContext(), "Select at least one day.", android.widget.Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                val habits = storage.getHabits()
+                val updated = habit.copy(scheduledDays = selected.toSet())
+                if (isNewHabit) habits.add(updated) else {
+                    val index = habits.indexOfFirst { it.id == habit.id }
+                    if (index < 0) return@setPositiveButton
+                    habits[index] = updated
+                }
+                storage.saveHabits(habits)
+                if (isNewHabit) binding.inputHabitTitle.setText("")
+                refresh()
+                HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+            }
+            .show()
     }
 
     private fun promptForNote(habit: Habit, dateKey: String) {

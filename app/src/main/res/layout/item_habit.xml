@@ -56,6 +56,16 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/text_schedule"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="52dp"
+            android:layout_marginTop="2dp"
+            android:text="Every day"
+            android:textColor="@color/textSecondary"
+            android:textSize="12sp" />
+
+        <TextView
             android:id="@+id/text_streak"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -72,6 +82,17 @@
             android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_schedule"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:text="Days"
+                android:textAllCaps="false"
+                app:icon="@drawable/ic_calendar_24"
+                app:iconPadding="3dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_history"
