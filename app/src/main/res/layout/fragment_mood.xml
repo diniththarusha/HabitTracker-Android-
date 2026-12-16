@@ -126,7 +126,17 @@
         android:text="Recent check-ins"
         android:textColor="@color/textPrimary"
         android:textSize="17sp"
-        android:textStyle="bold" />
+        android:textStyle="bold" />    <TextView
+        android:id="@+id/text_empty_moods"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="18dp"
+        android:gravity="center"
+        android:text="@string/mood_empty_state"
+        android:textColor="@color/textSecondary"
+        android:textSize="14sp" />
+
+
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_moods"

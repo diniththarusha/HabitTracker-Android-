@@ -39,4 +39,10 @@
     <string name="action_save_interval">Save</string>
     <string name="notif_hydration_title">Hydration Reminder</string>
     <string name="notif_hydration_text">Time to drink some water</string>
+    <string name="habits_progress_empty">Add your first habit to start building a routine.</string>
+    <string name="habits_progress_complete">All %1$d habits completed. Great work!</string>
+    <string name="habits_progress_remaining">%1$d of %2$d habits completed today.</string>
+    <string name="habits_empty_state">Your habit list is ready for a fresh start. Add a habit above to begin.</string>
+    <string name="mood_empty_state">No check-ins yet. Choose how you feel above to create your first entry.</string>
+    <string name="select_mood_accessibility">Select mood %1$s</string>
 </resources>

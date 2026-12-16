@@ -123,10 +123,17 @@ class HabitsFragment : Fragment() {
         val habits = storage.getHabits()
         adapter.submitList(habits)
         val today = DateUtils.todayKey()
-        val total = habits.size.coerceAtLeast(1)
-        val completed = habits.count { it.completedDates.contains(today) }
-        val percent = (completed * 100) / total
+        val progress = com.example.habittracker.util.HabitProgressUtils.calculate(habits, today)
+        val completed = progress.completedHabits
+        val percent = progress.percentage
         binding.textProgress.text = "$percent% today"
+        binding.textProgressDetail.text = when {
+            habits.isEmpty() -> getString(com.example.habittracker.R.string.habits_progress_empty)
+            completed == habits.size -> getString(com.example.habittracker.R.string.habits_progress_complete, completed)
+            else -> getString(com.example.habittracker.R.string.habits_progress_remaining, completed, habits.size)
+        }
+        binding.textEmptyHabits.visibility = if (habits.isEmpty()) View.VISIBLE else View.GONE
+        binding.recyclerHabits.visibility = if (habits.isEmpty()) View.GONE else View.VISIBLE
         binding.progressBar.progress = percent
     }
 

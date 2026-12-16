@@ -77,20 +77,53 @@ class MoodFragment : Fragment() {
         val emojis = listOf("😀","🙂","😐","🙁","😢","😡","😴","😌","🤒","🤗")
         binding.emojiContainer.removeAllViews()
         emojis.forEach { emoji ->
-            val tv = TextView(requireContext())
-            tv.text = emoji
-            tv.textSize = 24f
-            tv.setPadding(16)
-            tv.setOnClickListener {
-                selectedEmoji = emoji
+            val tv = TextView(requireContext()).apply {
+                text = emoji
+                textSize = 24f
+                gravity = android.view.Gravity.CENTER
+                setPadding(8)
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_size),
+                    resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_size)
+                ).apply {
+                    marginEnd = resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_spacing)
+                }
+                contentDescription = getString(com.example.habittracker.R.string.select_mood_accessibility, emoji)
+                isSelected = emoji == selectedEmoji
+                setBackgroundResource(
+                    if (isSelected) com.example.habittracker.R.drawable.bg_mood_selected
+                    else com.example.habittracker.R.drawable.bg_mood_unselected
+                )
+                setOnClickListener {
+                    selectedEmoji = emoji
+                    updateEmojiSelection()
+                }
             }
             binding.emojiContainer.addView(tv)
+        }
+    }
+
+    private fun updateEmojiSelection() {
+        for (index in 0 until binding.emojiContainer.childCount) {
+            val item = binding.emojiContainer.getChildAt(index) as? TextView ?: continue
+            val selected = item.text.toString() == selectedEmoji
+            item.isSelected = selected
+            item.setBackgroundResource(
+                if (selected) com.example.habittracker.R.drawable.bg_mood_selected
+                else com.example.habittracker.R.drawable.bg_mood_unselected
+            )
+            item.contentDescription = getString(
+                com.example.habittracker.R.string.select_mood_accessibility,
+                item.text
+            ) + if (selected) ", selected" else ""
         }
     }
 
     private fun refresh() {
         val moods = storage.getMoods().sortedByDescending { it.timestampMillis }
         adapter.submitList(moods)
+        binding.textEmptyMoods.visibility = if (moods.isEmpty()) View.VISIBLE else View.GONE
+        binding.recyclerMoods.visibility = if (moods.isEmpty()) View.GONE else View.VISIBLE
         updateChart()
     }
 
