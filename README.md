@@ -1,5 +1,10 @@
 # Personal Wellness Assistant 🌿
 
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white) ![Offline](https://img.shields.io/badge/Storage-Offline--first-2E8B57?style=flat-square)
+
+A privacy-focused Android wellness app for building daily habits, recording mood check-ins, and tracking water intake. The application is designed to keep personal data on the device rather than relying on a cloud account.
+
+
 > An offline-first Android application designed to help users build healthier daily habits, track moods, and stay hydrated—all without relying on external servers.
 
 ![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
