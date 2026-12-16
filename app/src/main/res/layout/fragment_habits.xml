@@ -104,16 +104,15 @@
                 android:textSize="23sp"
                 android:textStyle="bold" />
 
-            <com.google.android.material.progressindicator.LinearProgressIndicator
+            <ProgressBar
                 android:id="@+id/progress_bar"
+                style="@android:style/Widget.ProgressBar.Horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="10dp"
                 android:layout_marginTop="12dp"
                 android:max="100"
-                app:indicatorColor="@color/colorPrimary"
-                app:trackColor="@color/progressTrack"
-                app:trackCornerRadius="8dp"
-                app:trackThickness="8dp" />
+                android:progressTint="@color/colorPrimary"
+                android:progressBackgroundTint="@color/progressTrack" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
