@@ -9,6 +9,8 @@ import java.util.Calendar
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.data.HabitTrackerRepository
+import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.data.model.Habit
 import com.example.habittracker.databinding.FragmentHabitsBinding
 import com.example.habittracker.util.DateUtils
@@ -22,7 +24,7 @@ class HabitsFragment : Fragment() {
     private var _binding: FragmentHabitsBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var storage: PrefsStorage
+    private lateinit var storage: HabitTrackerRepository
     private lateinit var adapter: HabitsListAdapter
 
     override fun onCreateView(
@@ -34,7 +36,7 @@ class HabitsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        storage = PrefsStorage(requireContext())
+        storage = PrefsHabitTrackerRepository(PrefsStorage(requireContext()))
 
         adapter = HabitsListAdapter(
             onToggleToday = { habit ->
