@@ -4,24 +4,37 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="@color/screenBackground">
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:paddingEnd="8dp">
+        android:paddingEnd="12dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="How do you feel?" />
+            android:text="Your wellbeing"
+            android:textColor="@color/textPrimary"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/prompt_how_feel"
+            android:textColor="@color/textSecondary"
+            android:textSize="14sp" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="8dp">
+            android:layout_marginTop="8dp"
+            android:scrollbars="none">
             <LinearLayout
                 android:id="@+id/emoji_container"
                 android:layout_width="wrap_content"
@@ -32,21 +45,29 @@
         <EditText
             android:id="@+id/input_note"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Add a note (optional)"
-            android:paddingTop="8dp" />
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:hint="@string/hint_add_note"
+            android:inputType="textCapSentences|textMultiLine"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/textPrimary"
+            android:textColorHint="@color/textSecondary" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_log_mood"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Log Mood"
-            android:paddingTop="8dp" />
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/action_log_mood"
+            android:textAllCaps="false"
+            app:cornerRadius="14dp" />
 
         <TextView
             android:id="@+id/text_mood_insights"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:padding="8dp"
             android:text="@string/mood_insights_empty"
             android:textColor="@color/textSecondary"
@@ -64,7 +85,17 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingStart="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Recent check-ins"
+            android:textColor="@color/textPrimary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/text_empty_moods"
@@ -81,15 +112,18 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_share_summary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Share Weekly Summary" />
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:text="@string/action_share_weekly"
+            android:textAllCaps="false"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_share_24" />
     </LinearLayout>
-
 </LinearLayout>
-
-

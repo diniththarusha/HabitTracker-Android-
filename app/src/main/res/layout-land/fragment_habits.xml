@@ -76,13 +76,11 @@
             app:cardBackgroundColor="@color/progressCard"
             app:cardCornerRadius="18dp"
             app:cardElevation="0dp">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="14dp">
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -90,7 +88,6 @@
                     android:textColor="@color/textSecondary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:id="@+id/text_progress"
                     android:layout_width="match_parent"
@@ -100,7 +97,6 @@
                     android:textColor="@color/textPrimary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
-
                 <TextView
                     android:id="@+id/text_progress_detail"
                     android:layout_width="match_parent"
@@ -109,9 +105,6 @@
                     android:text="@string/habits_progress_empty"
                     android:textColor="@color/textSecondary"
                     android:textSize="13sp" />
-
-
-
                 <ProgressBar
                     android:id="@+id/progress_bar"
                     style="@android:style/Widget.ProgressBar.Horizontal"
