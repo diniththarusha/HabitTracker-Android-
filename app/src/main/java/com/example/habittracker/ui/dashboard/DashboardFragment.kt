@@ -4,6 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.view.Gravity
+import android.util.TypedValue
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.habittracker.R
@@ -12,6 +17,7 @@ import com.example.habittracker.databinding.FragmentDashboardBinding
 import com.example.habittracker.util.DateUtils
 import com.example.habittracker.util.HabitProgressUtils
 import com.example.habittracker.util.HabitStreakUtils
+import com.example.habittracker.util.HabitWeeklyAnalytics
 import com.example.habittracker.util.MoodInsightsUtils
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -57,6 +63,47 @@ class DashboardFragment : Fragment() {
         binding.textStreakValue.text = getString(R.string.dashboard_streak_value, currentStreak)
         binding.textMoodValue.text = if (insights.checkInCount == 0) getString(R.string.dashboard_mood_empty) else getString(R.string.dashboard_mood_value, insights.checkInCount)
         binding.textMoodAverage.text = insights.averageScore?.let { getString(R.string.dashboard_mood_average, it) } ?: getString(R.string.dashboard_no_average)
+        val weekly = HabitWeeklyAnalytics.calculate(habits, today)
+        binding.textWeeklySummary.text = if (weekly.dueDays == 0) {
+            getString(R.string.dashboard_weekly_empty)
+        } else {
+            getString(R.string.dashboard_weekly_summary, weekly.consistencyPercentage, weekly.completedDays, weekly.dueDays)
+        }
+        binding.weeklyBarsContainer.removeAllViews()
+        weekly.days.forEach { day ->
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                val vertical = (7 * resources.displayMetrics.density).toInt()
+                setPadding(0, vertical, 0, vertical)
+            }
+            val dayLabel = TextView(requireContext()).apply {
+                text = day.dayLabel
+                setTextColor(resources.getColor(R.color.textSecondary, requireContext().theme))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            }
+            row.addView(dayLabel, LinearLayout.LayoutParams((38 * resources.displayMetrics.density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            val bar = ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply {
+                max = 100
+                progress = day.percentage
+                progressTintList = android.content.res.ColorStateList.valueOf(resources.getColor(R.color.colorPrimary, requireContext().theme))
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(resources.getColor(R.color.progressTrack, requireContext().theme))
+                isIndeterminate = false
+            }
+            val barParams = LinearLayout.LayoutParams(0, (7 * resources.displayMetrics.density).toInt(), 1f).apply {
+                marginStart = (8 * resources.displayMetrics.density).toInt()
+                marginEnd = (10 * resources.displayMetrics.density).toInt()
+            }
+            row.addView(bar, barParams)
+            val count = TextView(requireContext()).apply {
+                text = if (day.dueCount == 0) getString(R.string.dashboard_weekly_rest) else "${day.completedCount}/${day.dueCount}"
+                setTextColor(resources.getColor(R.color.textSecondary, requireContext().theme))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                gravity = Gravity.END
+            }
+            row.addView(count, LinearLayout.LayoutParams((68 * resources.displayMetrics.density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            binding.weeklyBarsContainer.addView(row)
+        }
     }
 
     override fun onDestroyView() {
