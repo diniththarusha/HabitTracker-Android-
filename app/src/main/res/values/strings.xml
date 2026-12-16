@@ -13,4 +13,8 @@
     <string name="dashboard_weekly_summary">%1$d%% consistency · %2$d of %3$d scheduled habits completed</string>
     <string name="dashboard_weekly_empty">Add habits and set weekly schedules to see your consistency.</string>
     <string name="dashboard_weekly_rest">Rest day</string>
+    <string name="dashboard_achievements_title">Achievements</string>
+    <string name="dashboard_achievements_summary">%1$d of %2$d milestones unlocked</string>
+    <string name="dashboard_achievement_progress">%1$d / %2$d</string>
+    <string name="dashboard_achievement_unlocked">Unlocked</string>
 </resources>

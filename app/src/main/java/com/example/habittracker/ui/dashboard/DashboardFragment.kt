@@ -16,6 +16,7 @@ import com.example.habittracker.data.PrefsStorage
 import com.example.habittracker.databinding.FragmentDashboardBinding
 import com.example.habittracker.util.DateUtils
 import com.example.habittracker.util.HabitProgressUtils
+import com.example.habittracker.util.HabitAchievementUtils
 import com.example.habittracker.util.HabitStreakUtils
 import com.example.habittracker.util.HabitWeeklyAnalytics
 import com.example.habittracker.util.MoodInsightsUtils
@@ -68,6 +69,46 @@ class DashboardFragment : Fragment() {
             getString(R.string.dashboard_weekly_empty)
         } else {
             getString(R.string.dashboard_weekly_summary, weekly.consistencyPercentage, weekly.completedDays, weekly.dueDays)
+        }
+        val achievements = HabitAchievementUtils.calculate(habits, today)
+        val unlockedCount = achievements.count { it.unlocked }
+        binding.textAchievementSummary.text = getString(R.string.dashboard_achievements_summary, unlockedCount, achievements.size)
+        binding.achievementsContainer.removeAllViews()
+        achievements.forEach { achievement ->
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                val vertical = (8 * resources.displayMetrics.density).toInt()
+                setPadding(0, vertical, 0, vertical)
+            }
+            val icon = TextView(requireContext()).apply {
+                text = achievement.icon
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            }
+            row.addView(icon, LinearLayout.LayoutParams((42 * resources.displayMetrics.density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            val details = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+            val title = TextView(requireContext()).apply {
+                text = achievement.title
+                setTextColor(resources.getColor(R.color.textPrimary, requireContext().theme))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+            details.addView(title)
+            val description = TextView(requireContext()).apply {
+                text = achievement.description
+                setTextColor(resources.getColor(R.color.textSecondary, requireContext().theme))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            }
+            details.addView(description)
+            val progressText = TextView(requireContext()).apply {
+                text = if (achievement.unlocked) getString(R.string.dashboard_achievement_unlocked)
+                    else getString(R.string.dashboard_achievement_progress, achievement.progress, achievement.target)
+                setTextColor(resources.getColor(if (achievement.unlocked) R.color.colorPrimary else R.color.textSecondary, requireContext().theme))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            }
+            details.addView(progressText)
+            row.addView(details, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            binding.achievementsContainer.addView(row)
         }
         binding.weeklyBarsContainer.removeAllViews()
         weekly.days.forEach { day ->
