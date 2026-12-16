@@ -85,7 +85,7 @@ class DashboardFragment : Fragment() {
             row.addView(dayLabel, LinearLayout.LayoutParams((38 * resources.displayMetrics.density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
             val bar = ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 100
-                progress = day.percentage
+                this.progress = day.percentage
                 progressTintList = android.content.res.ColorStateList.valueOf(resources.getColor(R.color.colorPrimary, requireContext().theme))
                 progressBackgroundTintList = android.content.res.ColorStateList.valueOf(resources.getColor(R.color.progressTrack, requireContext().theme))
                 isIndeterminate = false
