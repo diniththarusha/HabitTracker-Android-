@@ -162,8 +162,9 @@ class HabitsFragment : Fragment() {
         binding.textProgress.text = "$percent% today"
         binding.textProgressDetail?.text = when {
             habits.isEmpty() -> getString(com.example.habittracker.R.string.habits_progress_empty)
-            completed == habits.size -> getString(com.example.habittracker.R.string.habits_progress_complete, completed)
-            else -> getString(com.example.habittracker.R.string.habits_progress_remaining, completed, habits.size)
+            progress.totalHabits == 0 -> getString(com.example.habittracker.R.string.habits_none_due_today)
+            completed == progress.totalHabits -> getString(com.example.habittracker.R.string.habits_progress_complete, completed)
+            else -> getString(com.example.habittracker.R.string.habits_progress_remaining, completed, progress.totalHabits)
         }
         binding.textEmptyHabits?.visibility = if (habits.isEmpty()) View.VISIBLE else View.GONE
         binding.recyclerHabits.visibility = if (habits.isEmpty()) View.GONE else View.VISIBLE

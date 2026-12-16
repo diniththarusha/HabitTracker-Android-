@@ -49,7 +49,11 @@ class DashboardFragment : Fragment() {
         binding.textToday.text = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
         binding.textProgressValue.text = getString(R.string.dashboard_progress_value, progress.percentage)
         binding.progressToday.progress = progress.percentage
-        binding.textProgressDetail.text = if (progress.totalHabits == 0) getString(R.string.dashboard_no_habits) else getString(R.string.dashboard_progress_detail, progress.completedHabits, progress.totalHabits)
+        binding.textProgressDetail.text = when {
+            habits.isEmpty() -> getString(R.string.dashboard_no_habits)
+            progress.totalHabits == 0 -> getString(R.string.habits_none_due_today)
+            else -> getString(R.string.dashboard_progress_detail, progress.completedHabits, progress.totalHabits)
+        }
         binding.textStreakValue.text = getString(R.string.dashboard_streak_value, currentStreak)
         binding.textMoodValue.text = if (insights.checkInCount == 0) getString(R.string.dashboard_mood_empty) else getString(R.string.dashboard_mood_value, insights.checkInCount)
         binding.textMoodAverage.text = insights.averageScore?.let { getString(R.string.dashboard_mood_average, it) } ?: getString(R.string.dashboard_no_average)
