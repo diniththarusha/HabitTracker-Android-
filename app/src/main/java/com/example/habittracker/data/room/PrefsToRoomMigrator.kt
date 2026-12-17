@@ -2,14 +2,16 @@ package com.example.habittracker.data.room
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.example.habittracker.data.BackupCodec
 import com.example.habittracker.data.PrefsStorage
 import java.io.File
 
 /**
  * One-time, non-destructive import from the legacy SharedPreferences store.
  *
- * SharedPreferences remain untouched. Import is marked complete only after all
- * rows are written in one Room transaction. A JSON safety copy is written first.
+ * The legacy store is never cleared. The safety backup is validated before it
+ * is written, imported rows are checked before the completion marker is stored,
+ * and every Room write remains inside one transaction.
  */
 class PrefsToRoomMigrator(
     private val context: Context,
@@ -18,48 +20,75 @@ class PrefsToRoomMigrator(
 ) {
     suspend fun migrateIfNeeded(): MigrationResult {
         val settingsDao = database.appSettingsDao()
-        if (settingsDao.get(MIGRATION_COMPLETE_KEY)?.value == "true") {
-            return MigrationResult.AlreadyMigrated
-        }
-
-        // Never merge into or overwrite a non-empty Room database during a legacy import.
-        val existingHabitCount = database.habitDao().count()
-        val existingMoodCount = database.moodDao().count()
-        if (existingHabitCount > 0 || existingMoodCount > 0) {
-            return MigrationResult.ExistingRoomData(existingHabitCount, existingMoodCount)
-        }
-
-        val habits = prefsStorage.getHabits()
-        val moods = prefsStorage.getMoods()
-        val backup = prefsStorage.createBackupJson()
-        val backupFile = File(context.filesDir, BACKUP_FILE_NAME)
-        val temporaryBackup = File(context.filesDir, "$BACKUP_FILE_NAME.tmp")
-
-        try {
-            temporaryBackup.writeText(backup, Charsets.UTF_8)
-            if (!temporaryBackup.renameTo(backupFile)) {
-                temporaryBackup.copyTo(backupFile, overwrite = true)
-                temporaryBackup.delete()
+        return try {
+            if (settingsDao.get(MIGRATION_COMPLETE_KEY)?.value == "true") {
+                return MigrationResult.AlreadyMigrated
             }
+
+            // Never merge into or overwrite a non-empty Room database during a legacy import.
+            val existingHabitCount = database.habitDao().count()
+            val existingMoodCount = database.moodDao().count()
+            if (existingHabitCount > 0 || existingMoodCount > 0) {
+                return MigrationResult.ExistingRoomData(existingHabitCount, existingMoodCount)
+            }
+
+            val habits = prefsStorage.getHabits()
+            val moods = prefsStorage.getMoods()
+            val backup = prefsStorage.createBackupJson()
+            val decodedBackup = BackupCodec.decode(backup)
+                ?: return MigrationResult.Failure("Legacy data did not pass backup validation")
+            if (decodedBackup.habits != habits || decodedBackup.moods != moods) {
+                return MigrationResult.Failure("Safety backup did not match the legacy records")
+            }
+
+            val backupFile = writeAndVerifyBackup(backup)
             database.withTransaction {
                 database.habitDao().upsertAll(habits.map(HabitEntity::fromModel))
                 database.moodDao().upsertAll(moods.map(MoodEntity::fromModel))
+
+                val importedHabits = database.habitDao().getAll().map { it.toModel() }.associateBy { it.id }
+                val importedMoods = database.moodDao().getAll().map { it.toModel() }.associateBy { it.id }
+                check(importedHabits == habits.associateBy { it.id }) {
+                    "Imported habits failed verification"
+                }
+                check(importedMoods == moods.associateBy { it.id }) {
+                    "Imported mood entries failed verification"
+                }
+
                 settingsDao.putAll(
                     listOf(
-                        AppSettingsEntity(HYDRATION_KEY, prefsStorage.getHydrationIntervalMinutes().toString()),
-                        AppSettingsEntity(THEME_KEY, prefsStorage.getThemeMode()),
+                        AppSettingsEntity(HYDRATION_KEY, decodedBackup.hydrationIntervalMinutes.toString()),
+                        AppSettingsEntity(THEME_KEY, decodedBackup.themeMode),
                         AppSettingsEntity(MIGRATION_COMPLETE_KEY, "true")
                     )
                 )
             }
-            return MigrationResult.Success(
+            MigrationResult.Success(
                 habitsImported = habits.size,
                 moodsImported = moods.size,
                 backupPath = backupFile.absolutePath
             )
         } catch (error: Exception) {
-            return MigrationResult.Failure(error.message ?: "Unknown migration error")
+            MigrationResult.Failure(error.message ?: "Unknown migration error")
         }
+    }
+
+    private fun writeAndVerifyBackup(json: String): File {
+        val backupFile = File(context.filesDir, BACKUP_FILE_NAME)
+        val temporaryBackup = File(context.filesDir, "$BACKUP_FILE_NAME.tmp")
+        temporaryBackup.writeText(json, Charsets.UTF_8)
+
+        val temporaryContents = temporaryBackup.readText(Charsets.UTF_8)
+        check(BackupCodec.decode(temporaryContents) != null) {
+            "Temporary safety backup failed validation"
+        }
+
+        temporaryBackup.copyTo(backupFile, overwrite = true)
+        check(BackupCodec.decode(backupFile.readText(Charsets.UTF_8)) != null) {
+            "Safety backup could not be verified after writing"
+        }
+        temporaryBackup.delete()
+        return backupFile
     }
 
     companion object {
