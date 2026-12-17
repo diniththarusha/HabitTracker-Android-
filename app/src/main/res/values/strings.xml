@@ -30,4 +30,11 @@
     <string name="backup_import_success">Backup restored successfully.</string>
     <string name="backup_invalid_file">This backup is invalid or uses an unsupported version. Your data was not changed.</string>
     <string name="backup_operation_failed">Backup operation failed. Please try again.</string>
+    <string name="reminder_notifications_title">Notification status</string>
+    <string name="notifications_enabled">Notifications are enabled. Hydration reminders can appear on this device.</string>
+    <string name="notifications_disabled">Notifications are turned off. Enable them to receive hydration reminders.</string>
+    <string name="action_enable_notifications">Enable notifications</string>
+    <string name="action_notification_settings">Notification settings</string>
+    <string name="reminder_schedule_active">Reminder schedule: Active</string>
+    <string name="reminder_schedule_pending">Reminder schedule: Waiting to be scheduled</string>
 </resources>
