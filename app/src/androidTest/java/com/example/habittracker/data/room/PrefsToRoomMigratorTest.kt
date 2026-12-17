@@ -71,6 +71,21 @@ class PrefsToRoomMigratorTest {
     }
 
     @Test
+    fun backupAndImportedRowsIncludeEmptyCollectionsAndLegacySettings() = runBlocking {
+        prefs.setHydrationIntervalMinutes(45)
+        prefs.setThemeMode(PrefsStorage.THEME_LIGHT)
+
+        val result = PrefsToRoomMigrator(context, database, prefs).migrateIfNeeded()
+
+        assertTrue(result is MigrationResult.Success)
+        assertEquals(0, database.habitDao().count())
+        assertEquals(0, database.moodDao().count())
+        assertEquals("45", database.appSettingsDao().get(PrefsToRoomMigrator.HYDRATION_KEY)?.value)
+        assertEquals(PrefsStorage.THEME_LIGHT, database.appSettingsDao().get(PrefsToRoomMigrator.THEME_KEY)?.value)
+        assertTrue(File(context.filesDir, PrefsToRoomMigrator.BACKUP_FILE_NAME).exists())
+    }
+
+    @Test
     fun successfulMigrationIsNotRepeated() = runBlocking {
         prefs.saveHabits(listOf(Habit(id = "h1", title = "Read")))
         val migrator = PrefsToRoomMigrator(context, database, prefs)
