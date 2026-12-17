@@ -107,4 +107,19 @@ class PrefsToRoomMigratorTest {
         assertEquals(listOf(existing), database.habitDao().getAll())
         assertFalse(database.appSettingsDao().get(PrefsToRoomMigrator.MIGRATION_COMPLETE_KEY) != null)
     }
+
+    @Test
+    fun malformedLegacyPreferencesFailWithoutMarkingMigrationComplete() = runBlocking {
+        context.getSharedPreferences("habit_tracker_prefs", Context.MODE_PRIVATE)
+            .edit().putString("habits_json", "{malformed").commit()
+
+        val result = PrefsToRoomMigrator(context, database, prefs).migrateIfNeeded()
+
+        assertTrue(result is MigrationResult.Failure)
+        assertEquals(0, database.habitDao().count())
+        assertEquals(0, database.moodDao().count())
+        assertEquals(null, database.appSettingsDao()
+            .get(PrefsToRoomMigrator.MIGRATION_COMPLETE_KEY))
+        assertFalse(File(context.filesDir, PrefsToRoomMigrator.BACKUP_FILE_NAME).exists())
+    }
 }
