@@ -8,15 +8,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import com.example.habittracker.data.PrefsStorage
 import com.example.habittracker.data.HabitTrackerRepository
 import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.databinding.FragmentSettingsBinding
-import com.example.habittracker.work.HydrationWorker
-import java.util.concurrent.TimeUnit
+import com.example.habittracker.work.HydrationReminderScheduler
 
 class SettingsFragment : Fragment() {
     private var _binding: FragmentSettingsBinding? = null
@@ -132,18 +128,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun scheduleHydrationWorker(minutes: Int) {
-        val safeMinutes = minutes.coerceIn(
-            PrefsStorage.MIN_HYDRATION_INTERVAL_MINUTES,
-            PrefsStorage.MAX_HYDRATION_INTERVAL_MINUTES
-        )
-        val request = PeriodicWorkRequestBuilder<HydrationWorker>(
-            safeMinutes.toLong(), TimeUnit.MINUTES
-        ).build()
-        WorkManager.getInstance(requireContext()).enqueueUniquePeriodicWork(
-            HydrationWorker.WORK_NAME,
-            ExistingPeriodicWorkPolicy.UPDATE,
-            request
-        )
+        HydrationReminderScheduler(requireContext()).updateSchedule(minutes)
     }
 
     override fun onDestroyView() {
