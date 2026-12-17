@@ -65,12 +65,30 @@ class RoomHabitTrackerRepository(
         )
     }
 
-    suspend fun createBackupJson(): String = BackupCodec.encode(
-        habits = getHabits(),
-        moods = getMoods(),
-        hydrationIntervalMinutes = getHydrationIntervalMinutes(),
-        themeMode = getThemeMode()
-    )
+    /**
+     * Reads every backup component from one Room transaction so a habit update
+     * cannot be captured halfway through an export.
+     */
+    suspend fun createBackupJson(): String = database.withTransaction {
+        val habits = database.habitDao().getAll().map(HabitEntity::toModel)
+        val moods = database.moodDao().getAll().map(MoodEntity::toModel)
+        val hydrationInterval = database.appSettingsDao()
+            .get(HYDRATION_KEY)?.value?.toIntOrNull()
+            ?.coerceIn(
+                PrefsStorage.MIN_HYDRATION_INTERVAL_MINUTES,
+                PrefsStorage.MAX_HYDRATION_INTERVAL_MINUTES
+            ) ?: 120
+        val themeMode = database.appSettingsDao().get(THEME_KEY)?.value
+            ?.takeIf { it in VALID_THEME_MODES }
+            ?: PrefsStorage.THEME_SYSTEM
+
+        BackupCodec.encode(
+            habits = habits,
+            moods = moods,
+            hydrationIntervalMinutes = hydrationInterval,
+            themeMode = themeMode
+        )
+    }
 
     /**
      * Validates the entire backup before making any change, then replaces all
