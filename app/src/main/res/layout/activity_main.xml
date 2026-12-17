@@ -14,6 +14,8 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/surface"
         android:elevation="0dp"
+        app:logo="@drawable/ic_launcher_foreground"
+        app:logoDescription="@string/app_name"
         app:title="HabitTracker"
         app:titleTextColor="@color/textPrimary"
         app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"

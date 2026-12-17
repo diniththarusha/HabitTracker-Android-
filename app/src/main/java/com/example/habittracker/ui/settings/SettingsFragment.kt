@@ -133,6 +133,15 @@ class SettingsFragment : Fragment() {
             val minutes = binding.numberPicker.value
             storage.setHydrationIntervalMinutes(minutes)
             scheduleHydrationWorker(minutes)
+            binding.textReminderSchedule.text = getString(
+                com.example.habittracker.R.string.reminder_schedule_interval,
+                minutes
+            )
+            Toast.makeText(
+                requireContext(),
+                getString(com.example.habittracker.R.string.reminder_interval_saved, minutes),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -175,6 +184,7 @@ class SettingsFragment : Fragment() {
         binding.textNotificationStatus.text = getString(if (enabled) com.example.habittracker.R.string.notifications_enabled else com.example.habittracker.R.string.notifications_disabled)
         binding.buttonNotificationSettings.text = getString(if (enabled) com.example.habittracker.R.string.action_notification_settings else com.example.habittracker.R.string.action_enable_notifications)
     }
+
     private fun setupBackupSettings() {
         binding.buttonExportBackup.setOnClickListener {
             createBackupDocument.launch("HabitTracker-backup.json")
