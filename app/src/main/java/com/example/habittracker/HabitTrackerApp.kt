@@ -6,12 +6,14 @@ import android.app.NotificationManager
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.work.HydrationReminderScheduler
 
 class HabitTrackerApp : Application() {
     override fun onCreate() {
         super.onCreate()
         applySavedTheme()
         createHydrationChannel()
+        ensureHydrationReminderScheduled()
     }
 
     private fun applySavedTheme() {
@@ -21,6 +23,11 @@ class HabitTrackerApp : Application() {
             else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
         AppCompatDelegate.setDefaultNightMode(mode)
+    }
+
+    private fun ensureHydrationReminderScheduled() {
+        val intervalMinutes = PrefsStorage(this).getHydrationIntervalMinutes()
+        HydrationReminderScheduler(this).ensureScheduled(intervalMinutes)
     }
 
     private fun createHydrationChannel() {
