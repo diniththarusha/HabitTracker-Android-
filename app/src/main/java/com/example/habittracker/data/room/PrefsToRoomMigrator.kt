@@ -23,13 +23,25 @@ class PrefsToRoomMigrator(
             return MigrationResult.AlreadyMigrated
         }
 
+        // Never merge into or overwrite a non-empty Room database during a legacy import.
+        val existingHabitCount = database.habitDao().count()
+        val existingMoodCount = database.moodDao().count()
+        if (existingHabitCount > 0 || existingMoodCount > 0) {
+            return MigrationResult.ExistingRoomData(existingHabitCount, existingMoodCount)
+        }
+
         val habits = prefsStorage.getHabits()
         val moods = prefsStorage.getMoods()
         val backup = prefsStorage.createBackupJson()
         val backupFile = File(context.filesDir, BACKUP_FILE_NAME)
+        val temporaryBackup = File(context.filesDir, "$"+"BACKUP_FILE_NAME.tmp")
 
         try {
-            backupFile.writeText(backup, Charsets.UTF_8)
+            temporaryBackup.writeText(backup, Charsets.UTF_8)
+            if (!temporaryBackup.renameTo(backupFile)) {
+                temporaryBackup.copyTo(backupFile, overwrite = true)
+                temporaryBackup.delete()
+            }
             database.withTransaction {
                 database.habitDao().upsertAll(habits.map(HabitEntity::fromModel))
                 database.moodDao().upsertAll(moods.map(MoodEntity::fromModel))
@@ -61,6 +73,7 @@ class PrefsToRoomMigrator(
 
 sealed interface MigrationResult {
     data object AlreadyMigrated : MigrationResult
+    data class ExistingRoomData(val habits: Int, val moods: Int) : MigrationResult
     data class Success(val habitsImported: Int, val moodsImported: Int, val backupPath: String) : MigrationResult
     data class Failure(val reason: String) : MigrationResult
 }
