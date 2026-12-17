@@ -15,7 +15,7 @@ import com.example.habittracker.util.HabitScheduleUtils
 class HabitsListAdapter(
     private val onToggleToday: (Habit) -> Unit,
     private val onDelete: (Habit) -> Unit,
-    private val onEdit: (Habit, String) -> Unit,
+    private val onEdit: (Habit) -> Unit,
     private val onHistory: (Habit) -> Unit,
     private val onSchedule: (Habit) -> Unit
 ) : ListAdapter<Habit, HabitsListAdapter.VH>(Diff) {
@@ -56,11 +56,6 @@ class HabitsListAdapter(
         holder.binding.buttonSchedule.setOnClickListener { onSchedule(item) }
         holder.binding.buttonDelete.setOnClickListener { onDelete(item) }
         holder.binding.buttonHistory.setOnClickListener { onHistory(item) }
-        holder.binding.buttonEdit.setOnClickListener {
-            val newTitle = holder.binding.editTitle.text?.toString()?.trim().orEmpty()
-            if (newTitle.isNotEmpty() && newTitle != item.title) {
-                onEdit(item, newTitle)
-            }
-        }
+        holder.binding.buttonEdit.setOnClickListener { onEdit(item) }
     }
 }

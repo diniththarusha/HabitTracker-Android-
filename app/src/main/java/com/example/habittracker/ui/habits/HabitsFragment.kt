@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.app.AlertDialog
+import android.text.InputType
+import android.widget.EditText
 import java.util.Calendar
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -70,16 +72,7 @@ class HabitsFragment : Fragment() {
                     onNoteChanged = { dateKey, note -> saveNote(habit.id, dateKey, note) }
                 ).show()
             },
-            onEdit = { habit, newTitle ->
-                val habits = storage.getHabits()
-                val idx = habits.indexOfFirst { it.id == habit.id }
-                if (idx >= 0) {
-                    habits[idx] = habits[idx].copy(title = newTitle)
-                    storage.saveHabits(habits)
-                    refresh()
-                    HabitWidgetProvider.sendRefreshBroadcast(requireContext())
-                }
-            }
+            onEdit = { habit -> showEditHabitDialog(habit) }
         )
 
         binding.recyclerHabits.layoutManager = LinearLayoutManager(requireContext())
@@ -93,6 +86,45 @@ class HabitsFragment : Fragment() {
         }
 
         refresh()
+    }
+
+    private fun showEditHabitDialog(habit: Habit) {
+        val padding = (20 * resources.displayMetrics.density).toInt()
+        val input = EditText(requireContext()).apply {
+            setText(habit.title)
+            setSelection(text.length)
+            hint = "Habit name"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setSingleLine(true)
+            setPadding(padding, padding / 2, padding, padding / 2)
+            setTextColor(resources.getColor(com.example.habittracker.R.color.textPrimary, null))
+        }
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle("Edit habit")
+            .setView(input)
+            .setNegativeButton(com.example.habittracker.R.string.action_cancel, null)
+            .setPositiveButton(com.example.habittracker.R.string.action_save, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val newTitle = input.text?.toString()?.trim().orEmpty()
+                if (newTitle.isBlank()) {
+                    input.error = "Enter a habit name"
+                    return@setOnClickListener
+                }
+                val habits = storage.getHabits()
+                val index = habits.indexOfFirst { it.id == habit.id }
+                if (index >= 0) {
+                    habits[index] = habits[index].copy(title = newTitle)
+                    storage.saveHabits(habits)
+                    refresh()
+                    HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+                }
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
     }
 
     private fun showSchedulePicker(habit: Habit, isNewHabit: Boolean = false) {
