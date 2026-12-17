@@ -1,8 +1,17 @@
 package com.example.habittracker.ui.settings
 
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.work.WorkManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,12 +22,20 @@ import com.example.habittracker.data.HabitTrackerRepository
 import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.databinding.FragmentSettingsBinding
 import com.example.habittracker.work.HydrationReminderScheduler
+import com.example.habittracker.work.HydrationWorker
+import com.example.habittracker.HabitTrackerApp
 
 class SettingsFragment : Fragment() {
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var storage: HabitTrackerRepository
+
+    private val requestNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        updateNotificationStatus()
+    }
 
     private val createBackupDocument = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -78,6 +95,7 @@ class SettingsFragment : Fragment() {
 
         setupAppearanceSettings()
         setupHydrationSettings()
+        setupNotificationSettings()
         setupBackupSettings()
     }
 
@@ -118,6 +136,45 @@ class SettingsFragment : Fragment() {
         }
     }
 
+    private fun setupNotificationSettings() {
+        binding.buttonNotificationSettings.setOnClickListener {
+            val context = requireContext()
+            val permissionMissing = Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            if (permissionMissing) {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                }
+                startActivity(intent)
+            }
+        }
+        WorkManager.getInstance(requireContext())
+            .getWorkInfosForUniqueWorkLiveData(HydrationWorker.WORK_NAME)
+            .observe(viewLifecycleOwner) { workInfos ->
+                val scheduled = workInfos.any { it.state == androidx.work.WorkInfo.State.ENQUEUED || it.state == androidx.work.WorkInfo.State.RUNNING }
+                binding.textReminderSchedule.text = getString(if (scheduled) com.example.habittracker.R.string.reminder_schedule_active else com.example.habittracker.R.string.reminder_schedule_pending)
+            }
+        updateNotificationStatus()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) updateNotificationStatus()
+    }
+
+    private fun updateNotificationStatus() {
+        val context = context ?: return
+        val appNotificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        val channelEnabled = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            manager.getNotificationChannel(HabitTrackerApp.HYDRATION_CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+        } else true
+        val enabled = appNotificationsEnabled && channelEnabled
+        binding.textNotificationStatus.text = getString(if (enabled) com.example.habittracker.R.string.notifications_enabled else com.example.habittracker.R.string.notifications_disabled)
+        binding.buttonNotificationSettings.text = getString(if (enabled) com.example.habittracker.R.string.action_notification_settings else com.example.habittracker.R.string.action_enable_notifications)
+    }
     private fun setupBackupSettings() {
         binding.buttonExportBackup.setOnClickListener {
             createBackupDocument.launch("HabitTracker-backup.json")
