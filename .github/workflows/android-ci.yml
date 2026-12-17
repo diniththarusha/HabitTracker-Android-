@@ -99,16 +99,4 @@ jobs:
           emulator-boot-timeout: 600
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 2048
-          script: |
-            adb wait-for-device
-            for attempt in $(seq 1 60); do
-              booted=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-              package_service=$(adb shell service check package 2>/dev/null || true)
-              if [ "$booted" = "1" ] && echo "$package_service" | grep -q "found"; then
-                break
-              fi
-              sleep 5
-            done
-            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
-            adb shell service check package
-            ./gradlew connectedDebugAndroidTest
+          script: ./gradlew connectedDebugAndroidTest
