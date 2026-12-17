@@ -1,0 +1,108 @@
+package com.example.habittracker.data.room
+
+import androidx.room.withTransaction
+import com.example.habittracker.data.BackupCodec
+import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.data.model.Habit
+import com.example.habittracker.data.model.MoodEntry
+
+/**
+ * Coroutine-first persistence API for Room.
+ *
+ * Kept separate from the legacy synchronous repository contract until every UI
+ * and background caller has been migrated to lifecycle-aware coroutine calls.
+ */
+class RoomHabitTrackerRepository(
+    private val database: HabitTrackerDatabase
+) {
+    suspend fun getHabits(): List<Habit> =
+        database.habitDao().getAll().map(HabitEntity::toModel)
+
+    suspend fun saveHabits(habits: List<Habit>) {
+        database.habitDao().replaceAll(habits.map(HabitEntity::fromModel))
+    }
+
+    suspend fun getMoods(): List<MoodEntry> =
+        database.moodDao().getAll().map(MoodEntity::toModel)
+
+    suspend fun saveMoods(moods: List<MoodEntry>) {
+        database.moodDao().replaceAll(moods.map(MoodEntity::fromModel))
+    }
+
+    suspend fun getHydrationIntervalMinutes(defaultMinutes: Int = 120): Int =
+        database.appSettingsDao().get(HYDRATION_KEY)?.value?.toIntOrNull()
+            ?.coerceIn(
+                PrefsStorage.MIN_HYDRATION_INTERVAL_MINUTES,
+                PrefsStorage.MAX_HYDRATION_INTERVAL_MINUTES
+            ) ?: defaultMinutes.coerceIn(
+                PrefsStorage.MIN_HYDRATION_INTERVAL_MINUTES,
+                PrefsStorage.MAX_HYDRATION_INTERVAL_MINUTES
+            )
+
+    suspend fun setHydrationIntervalMinutes(minutes: Int) {
+        database.appSettingsDao().put(
+            AppSettingsEntity(
+                HYDRATION_KEY,
+                minutes.coerceIn(
+                    PrefsStorage.MIN_HYDRATION_INTERVAL_MINUTES,
+                    PrefsStorage.MAX_HYDRATION_INTERVAL_MINUTES
+                ).toString()
+            )
+        )
+    }
+
+    suspend fun getThemeMode(): String =
+        database.appSettingsDao().get(THEME_KEY)?.value
+            ?.takeIf { it in VALID_THEME_MODES }
+            ?: PrefsStorage.THEME_SYSTEM
+
+    suspend fun setThemeMode(mode: String) {
+        database.appSettingsDao().put(
+            AppSettingsEntity(
+                THEME_KEY,
+                mode.takeIf { it in VALID_THEME_MODES } ?: PrefsStorage.THEME_SYSTEM
+            )
+        )
+    }
+
+    suspend fun createBackupJson(): String = BackupCodec.encode(
+        habits = getHabits(),
+        moods = getMoods(),
+        hydrationIntervalMinutes = getHydrationIntervalMinutes(),
+        themeMode = getThemeMode()
+    )
+
+    /**
+     * Validates the entire backup before making any change, then replaces all
+     * user data and settings atomically. The migration marker is intentionally
+     * left untouched.
+     */
+    suspend fun restoreBackupJson(json: String): Boolean {
+        val backup = BackupCodec.decode(json) ?: return false
+        return try {
+            database.withTransaction {
+                database.habitDao().replaceAll(backup.habits.map(HabitEntity::fromModel))
+                database.moodDao().replaceAll(backup.moods.map(MoodEntity::fromModel))
+                database.appSettingsDao().putAll(
+                    listOf(
+                        AppSettingsEntity(HYDRATION_KEY, backup.hydrationIntervalMinutes.toString()),
+                        AppSettingsEntity(THEME_KEY, backup.themeMode)
+                    )
+                )
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    companion object {
+        const val HYDRATION_KEY = "hydration_interval_minutes"
+        const val THEME_KEY = "theme_mode"
+        private val VALID_THEME_MODES = setOf(
+            PrefsStorage.THEME_SYSTEM,
+            PrefsStorage.THEME_LIGHT,
+            PrefsStorage.THEME_DARK
+        )
+    }
+}
