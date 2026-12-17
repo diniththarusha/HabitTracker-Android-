@@ -3,7 +3,6 @@ package com.example.habittracker.data.room
 import android.content.Context
 import androidx.room.withTransaction
 import com.example.habittracker.data.PrefsStorage
-import com.google.gson.Gson
 import java.io.File
 
 /**
@@ -34,7 +33,7 @@ class PrefsToRoomMigrator(
         val moods = prefsStorage.getMoods()
         val backup = prefsStorage.createBackupJson()
         val backupFile = File(context.filesDir, BACKUP_FILE_NAME)
-        val temporaryBackup = File(context.filesDir, "$"+"BACKUP_FILE_NAME.tmp")
+        val temporaryBackup = File(context.filesDir, "$BACKUP_FILE_NAME.tmp")
 
         try {
             temporaryBackup.writeText(backup, Charsets.UTF_8)
