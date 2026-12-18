@@ -10,13 +10,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
-import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.appcompat.widget.Toolbar
-
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,13 +31,31 @@ class MainActivity : AppCompatActivity() {
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
 
-        //  Safe way to get the NavController
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         val navController = navHostFragment.navController
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_nav)
-        bottomNav.setupWithNavController(navController)
+        // Keep tab navigation rooted at Home. This prevents Home from becoming
+        // an unreachable back-stack entry after navigating from dashboard cards.
+        val tabNavOptions = NavOptions.Builder()
+            .setLaunchSingleTop(true)
+            .setRestoreState(true)
+            .setPopUpTo(navController.graph.startDestinationId, false, true)
+            .build()
+
+        bottomNav.setOnItemSelectedListener { item ->
+            if (navController.currentDestination?.id == item.itemId) {
+                true
+            } else {
+                navController.navigate(item.itemId, null, tabNavOptions)
+                true
+            }
+        }
+
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            bottomNav.menu.findItem(destination.id)?.isChecked = true
+        }
 
         val appBarConfiguration = AppBarConfiguration(
             setOf(R.id.dashboardFragment, R.id.habitsFragment, R.id.moodFragment, R.id.settingsFragment)
