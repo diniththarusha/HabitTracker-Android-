@@ -10,6 +10,8 @@ import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.data.HabitTrackerRepository
+import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.data.model.MoodEntry
 import com.example.habittracker.databinding.FragmentMoodBinding
 import com.example.habittracker.util.MoodChartUtils
@@ -24,7 +26,7 @@ class MoodFragment : Fragment() {
     private var _binding: FragmentMoodBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var storage: PrefsStorage
+    private lateinit var storage: HabitTrackerRepository
     private lateinit var adapter: MoodListAdapter
     private var selectedEmoji: String = "🙂"
 
@@ -37,7 +39,7 @@ class MoodFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        storage = PrefsStorage(requireContext())
+        storage = PrefsHabitTrackerRepository(PrefsStorage(requireContext()))
 
         setupEmojiPicker()
 
@@ -77,20 +79,68 @@ class MoodFragment : Fragment() {
         val emojis = listOf("😀","🙂","😐","🙁","😢","😡","😴","😌","🤒","🤗")
         binding.emojiContainer.removeAllViews()
         emojis.forEach { emoji ->
-            val tv = TextView(requireContext())
-            tv.text = emoji
-            tv.textSize = 24f
-            tv.setPadding(16)
-            tv.setOnClickListener {
-                selectedEmoji = emoji
+            val tv = TextView(requireContext()).apply {
+                text = emoji
+                textSize = 24f
+                gravity = android.view.Gravity.CENTER
+                setPadding(resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_padding))
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_size),
+                    resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_size)
+                ).apply {
+                    marginEnd = resources.getDimensionPixelSize(com.example.habittracker.R.dimen.mood_emoji_spacing)
+                }
+                contentDescription = getString(com.example.habittracker.R.string.select_mood_accessibility, emoji)
+                isSelected = emoji == selectedEmoji
+                setBackgroundResource(
+                    if (isSelected) com.example.habittracker.R.drawable.bg_mood_selected
+                    else com.example.habittracker.R.drawable.bg_mood_unselected
+                )
+                setOnClickListener {
+                    selectedEmoji = emoji
+                    updateEmojiSelection()
+                }
             }
             binding.emojiContainer.addView(tv)
+        }
+        updateEmojiSelection()
+    }
+
+    private fun updateEmojiSelection() {
+        for (index in 0 until binding.emojiContainer.childCount) {
+            val item = binding.emojiContainer.getChildAt(index) as? TextView ?: continue
+            val selected = item.text.toString() == selectedEmoji
+            item.isSelected = selected
+            item.setBackgroundResource(
+                if (selected) com.example.habittracker.R.drawable.bg_mood_selected
+                else com.example.habittracker.R.drawable.bg_mood_unselected
+            )
+            item.contentDescription = getString(
+                com.example.habittracker.R.string.select_mood_accessibility,
+                item.text
+            ) + if (selected) ", selected" else ""
         }
     }
 
     private fun refresh() {
         val moods = storage.getMoods().sortedByDescending { it.timestampMillis }
         adapter.submitList(moods)
+        binding.textEmptyMoods.visibility = if (moods.isEmpty()) View.VISIBLE else View.GONE
+        binding.recyclerMoods.visibility = if (moods.isEmpty()) View.GONE else View.VISIBLE
+        val insights = com.example.habittracker.util.MoodInsightsUtils.calculate(
+            moods = moods,
+            nowMillis = System.currentTimeMillis()
+        )
+        binding.textMoodInsights.text = if (insights.checkInCount == 0) {
+            getString(com.example.habittracker.R.string.mood_insights_empty)
+        } else {
+            getString(
+                com.example.habittracker.R.string.mood_insights_summary,
+                insights.checkInCount,
+                insights.averageScore,
+                insights.mostFrequentEmoji
+            )
+        }
         updateChart()
     }
 

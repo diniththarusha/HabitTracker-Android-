@@ -10,6 +10,8 @@ import android.widget.RemoteViews
 import com.example.habittracker.MainActivity
 import com.example.habittracker.R
 import com.example.habittracker.data.PrefsStorage
+import com.example.habittracker.data.PrefsHabitTrackerRepository
+import com.example.habittracker.util.HabitScheduleUtils
 import com.example.habittracker.util.DateUtils
 
 class HabitWidgetProvider : AppWidgetProvider() {
@@ -43,12 +45,14 @@ class HabitWidgetProvider : AppWidgetProvider() {
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_habit)
 
-            val storage = PrefsStorage(context)
-            val habits = storage.getHabits()
+            // Read through the repository contract so the widget follows the same
+            // data-access boundary as the app screens.
+            val repository = PrefsHabitTrackerRepository(PrefsStorage(context))
+            val habits = repository.getHabits()
             val today = DateUtils.todayKey()
-            val total = habits.size.coerceAtLeast(1)
-            val completed = habits.count { it.completedDates.contains(today) }
-            val percent = (completed * 100) / total
+            val dueToday = habits.filter { HabitScheduleUtils.isDueOn(it, today) }
+            val completed = dueToday.count { it.completedDates.contains(today) }
+            val percent = if (dueToday.isEmpty()) 100 else (completed * 100) / dueToday.size
             views.setTextViewText(R.id.text_percentage, "$percent%")
 
             val intent = Intent(context, MainActivity::class.java)

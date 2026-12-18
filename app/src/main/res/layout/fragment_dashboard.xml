@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/screenBackground" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="20dp" android:paddingBottom="24dp">
+<TextView android:id="@+id/text_today" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dashboard_today" android:textColor="@color/textSecondary" android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.08"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="@string/dashboard_greeting" android:textColor="@color/textPrimary" android:textSize="25sp" android:textStyle="bold"/>
+<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" app:cardBackgroundColor="@color/progressCard" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="0dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dashboard_progress_title" android:textColor="@color/textPrimary" android:textSize="16sp" android:textStyle="bold"/>
+<TextView android:id="@+id/text_progress_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/textPrimary" android:textSize="30sp" android:textStyle="bold"/>
+<ProgressBar android:id="@+id/progress_today" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="12dp" android:max="100" android:progressTint="@color/colorPrimary" android:progressBackgroundTint="@color/progressTrack"/>
+<TextView android:id="@+id/text_progress_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/textSecondary" android:textSize="13sp"/>
+</LinearLayout></com.google.android.material.card.MaterialCardView>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
+<com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/cardStroke" app:strokeWidth="1dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dashboard_streak_title" android:textColor="@color/textSecondary" android:textSize="12sp"/>
+<TextView android:id="@+id/text_streak_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/textPrimary" android:textSize="24sp" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/dashboard_streak_detail" android:textColor="@color/textSecondary" android:textSize="11sp"/>
+</LinearLayout></com.google.android.material.card.MaterialCardView>
+<com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="18dp" app:cardElevation="0dp" app:strokeColor="@color/cardStroke" app:strokeWidth="1dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dashboard_mood_title" android:textColor="@color/textSecondary" android:textSize="12sp"/>
+<TextView android:id="@+id/text_mood_value" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/textPrimary" android:textSize="18sp" android:textStyle="bold"/>
+<TextView android:id="@+id/text_mood_average" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/textSecondary" android:textSize="11sp"/>
+</LinearLayout></com.google.android.material.card.MaterialCardView>
+</LinearLayout>
+<com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+    app:cardBackgroundColor="@color/surface" app:cardCornerRadius="20dp" app:cardElevation="0dp"
+    app:strokeColor="@color/cardStroke" app:strokeWidth="1dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dashboard_monthly_title" android:textColor="@color/textPrimary" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:id="@+id/text_monthly_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/textSecondary" android:textSize="13sp" />
+        <TextView android:id="@+id/text_monthly_best" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/colorPrimary" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+<com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+    app:cardBackgroundColor="@color/surface" app:cardCornerRadius="20dp" app:cardElevation="0dp"
+    app:strokeColor="@color/cardStroke" app:strokeWidth="1dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dashboard_weekly_title" android:textColor="@color/textPrimary" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:id="@+id/text_weekly_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/textSecondary" android:textSize="13sp" />
+        <LinearLayout android:id="@+id/weekly_bars_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="vertical" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+<com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+    app:cardBackgroundColor="@color/surface" app:cardCornerRadius="20dp" app:cardElevation="0dp"
+    app:strokeColor="@color/cardStroke" app:strokeWidth="1dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dashboard_achievements_title" android:textColor="@color/textPrimary" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:id="@+id/text_achievement_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/textSecondary" android:textSize="13sp" />
+        <LinearLayout android:id="@+id/achievements_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:layout_marginBottom="9dp" android:text="@string/dashboard_quick_actions" android:textColor="@color/textPrimary" android:textSize="17sp" android:textStyle="bold"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/button_open_habits" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="48dp" android:text="@string/dashboard_open_habits" android:textAllCaps="false" app:cornerRadius="14dp" app:icon="@drawable/ic_habits_24"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/button_log_mood" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="@string/dashboard_log_mood" android:textAllCaps="false" app:cornerRadius="14dp" app:icon="@drawable/ic_mood_24"/>
+</LinearLayout></ScrollView>

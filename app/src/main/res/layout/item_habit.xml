@@ -42,6 +42,16 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_edit"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="0dp"
+                android:text="Edit"
+                android:textAllCaps="false"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_delete"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
@@ -54,6 +64,16 @@
                 app:iconTint="@color/danger"
                 app:iconPadding="4dp" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/text_schedule"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="52dp"
+            android:layout_marginTop="2dp"
+            android:text="Every day"
+            android:textColor="@color/textSecondary"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/text_streak"
@@ -74,6 +94,17 @@
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_schedule"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:text="Days"
+                android:textAllCaps="false"
+                app:icon="@drawable/ic_calendar_24"
+                app:iconPadding="3dp" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_history"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
@@ -84,28 +115,7 @@
                 app:icon="@drawable/ic_history_24"
                 app:iconPadding="4dp" />
 
-            <EditText
-                android:id="@+id/edit_title"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_input"
-                android:hint="Rename habit"
-                android:paddingStart="10dp"
-                android:paddingEnd="8dp"
-                android:textColor="@color/textPrimary"
-                android:textColorHint="@color/textSecondary"
-                android:textSize="13sp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_edit"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:minWidth="0dp"
-                android:text="@string/action_save"
-                android:textAllCaps="false"
-                app:cornerRadius="12dp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
