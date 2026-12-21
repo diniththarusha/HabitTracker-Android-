@@ -11,8 +11,17 @@ interface HabitDao {
     @Query("SELECT * FROM habits ORDER BY title COLLATE NOCASE")
     suspend fun getAll(): List<HabitEntity>
 
+    @Query("SELECT * FROM habits WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): HabitEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(item: HabitEntity)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(items: List<HabitEntity>)
+
+    @Query("DELETE FROM habits WHERE id = :id")
+    suspend fun deleteById(id: String)
 
     @Query("DELETE FROM habits")
     suspend fun deleteAll()

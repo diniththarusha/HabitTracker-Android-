@@ -22,11 +22,40 @@ class RoomHabitTrackerRepository(
         database.habitDao().replaceAll(habits.map(HabitEntity::fromModel))
     }
 
+    /**
+     * Inserts or replaces one habit without rewriting the rest of the collection.
+     * This is the preferred primitive for UI actions such as adding or editing.
+     */
+    suspend fun saveHabit(habit: Habit) {
+        database.habitDao().upsert(HabitEntity.fromModel(habit))
+    }
+
+    /**
+     * Applies a change to the latest persisted value in a transaction. This
+     * prevents two quick UI actions from overwriting each other's habit fields.
+     */
+    suspend fun updateHabit(id: String, transform: (Habit) -> Habit): Habit? =
+        database.withTransaction {
+            val current = database.habitDao().getById(id)?.toModel() ?: return@withTransaction null
+            transform(current).also { updated ->
+                require(updated.id == id) { "A habit update cannot change its ID" }
+                database.habitDao().upsert(HabitEntity.fromModel(updated))
+            }
+        }
+
+    suspend fun deleteHabit(id: String) {
+        database.habitDao().deleteById(id)
+    }
+
     suspend fun getMoods(): List<MoodEntry> =
         database.moodDao().getAll().map(MoodEntity::toModel)
 
     suspend fun saveMoods(moods: List<MoodEntry>) {
         database.moodDao().replaceAll(moods.map(MoodEntity::fromModel))
+    }
+
+    suspend fun saveMood(mood: MoodEntry) {
+        database.moodDao().upsert(MoodEntity.fromModel(mood))
     }
 
     suspend fun getHydrationIntervalMinutes(defaultMinutes: Int = 120): Int =

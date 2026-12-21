@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -57,6 +58,47 @@ class RoomHabitTrackerRepositoryTest {
         assertEquals(listOf(mood), repository.getMoods())
         assertEquals(90, repository.getHydrationIntervalMinutes())
         assertEquals(PrefsStorage.THEME_DARK, repository.getThemeMode())
+    }
+
+    @Test
+    fun updateHabitChangesOnlyRequestedFieldsAndPreservesHistory() = runBlocking {
+        val original = Habit(
+            id = "habit-1",
+            title = "Read",
+            description = "Ten pages",
+            targetPerDay = 2,
+            completedDates = mutableSetOf("2026-12-19"),
+            completionNotes = mapOf("2026-12-19" to "Finished a chapter"),
+            scheduledDays = setOf(2, 4, 6)
+        )
+        repository.saveHabit(original)
+
+        val updated = repository.updateHabit(original.id) { it.copy(title = "Read books") }
+
+        assertEquals("Read books", updated?.title)
+        assertEquals(original.copy(title = "Read books"), updated)
+        assertEquals(listOf(original.copy(title = "Read books")), repository.getHabits())
+    }
+
+    @Test
+    fun updateAndDeleteHabitHandleMissingRecords() = runBlocking {
+        assertNull(repository.updateHabit("missing") { it.copy(title = "No-op") })
+        repository.deleteHabit("missing")
+
+        repository.saveHabit(Habit(id = "one", title = "One"))
+        repository.deleteHabit("one")
+
+        assertTrue(repository.getHabits().isEmpty())
+    }
+
+    @Test
+    fun saveMoodAddsSingleEntryWithoutReplacingHistory() = runBlocking {
+        val first = MoodEntry("first", 100L, "🙂", "Calm")
+        val second = MoodEntry("second", 200L, "😀", "Happy")
+        repository.saveMood(first)
+        repository.saveMood(second)
+
+        assertEquals(listOf(second, first), repository.getMoods())
     }
 
     @Test
