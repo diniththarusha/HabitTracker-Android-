@@ -12,6 +12,9 @@ interface MoodDao {
     suspend fun getAll(): List<MoodEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(item: MoodEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(items: List<MoodEntity>)
 
     @Query("DELETE FROM mood_entries")
