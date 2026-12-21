@@ -102,6 +102,23 @@ class RoomHabitTrackerRepositoryTest {
     }
 
     @Test
+    fun updateAndDeleteMoodPreserveOtherCheckIns() = runBlocking {
+        val first = MoodEntry("first", 100L, "🙂", "Calm")
+        val second = MoodEntry("second", 200L, "😀", "Happy")
+        repository.saveMoods(listOf(first, second))
+
+        val updated = repository.updateMood("first") { it.copy(note = "Relaxed") }
+
+        assertEquals(first.copy(note = "Relaxed"), updated)
+        assertEquals(listOf(second, first.copy(note = "Relaxed")), repository.getMoods())
+
+        assertNull(repository.updateMood("missing") { it.copy(note = "No-op") })
+        repository.deleteMood("second")
+        repository.deleteMood("missing")
+        assertEquals(listOf(first.copy(note = "Relaxed")), repository.getMoods())
+    }
+
+    @Test
     fun backupRestoreReplacesUserDataAtomicallyAndPreservesMigrationMarker() = runBlocking {
         repository.saveHabits(listOf(Habit(id = "old", title = "Old habit")))
         repository.saveMoods(listOf(MoodEntry("old-mood", 100L, "😐", "Old")))

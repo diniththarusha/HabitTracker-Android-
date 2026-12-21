@@ -58,6 +58,20 @@ class RoomHabitTrackerRepository(
         database.moodDao().upsert(MoodEntity.fromModel(mood))
     }
 
+    /** Updates one mood entry atomically, preserving unrelated check-ins. */
+    suspend fun updateMood(id: String, transform: (MoodEntry) -> MoodEntry): MoodEntry? =
+        database.withTransaction {
+            val current = database.moodDao().getById(id)?.toModel() ?: return@withTransaction null
+            transform(current).also { updated ->
+                require(updated.id == id) { "A mood update cannot change its ID" }
+                database.moodDao().upsert(MoodEntity.fromModel(updated))
+            }
+        }
+
+    suspend fun deleteMood(id: String) {
+        database.moodDao().deleteById(id)
+    }
+
     suspend fun getHydrationIntervalMinutes(defaultMinutes: Int = 120): Int =
         database.appSettingsDao().get(HYDRATION_KEY)?.value?.toIntOrNull()
             ?.coerceIn(
