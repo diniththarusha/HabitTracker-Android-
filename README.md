@@ -23,13 +23,12 @@ Unlike many health apps that require internet connectivity and cloud accounts, t
 
 A look at the app's main screens:
 
-| Home | Habits |
-|:---:|:---:|
-| ![Home screen](docs/images/home.webp) | ![Habits screen](docs/images/habits.webp) |
-
-| Mood | Settings |
-|:---:|:---:|
-| ![Mood screen](docs/images/mood.webp) | ![Settings screen](docs/images/settings.webp) |
+<p align="center">
+  <img src="docs/images/home.webp" width="150" alt="Home screen">
+  <img src="docs/images/habits.webp" width="150" alt="Habits screen">
+  <img src="docs/images/mood.webp" width="150" alt="Mood screen">
+  <img src="docs/images/settings.webp" width="150" alt="Settings screen">
+</p>
 
 ---
 
