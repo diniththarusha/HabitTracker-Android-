@@ -47,8 +47,8 @@ class MoodFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupEmojiPicker()
-        binding.buttonPreviousMonth.setOnClickListener { selectedMonth.add(Calendar.MONTH, -1); renderMonthCalendar(); updateChart(latestMoods) }
-        binding.buttonNextMonth.setOnClickListener {
+        requireNotNull(binding.buttonPreviousMonth).setOnClickListener { selectedMonth.add(Calendar.MONTH, -1); renderMonthCalendar(); updateChart(latestMoods) }
+        requireNotNull(binding.buttonNextMonth).setOnClickListener {
             val now = Calendar.getInstance()
             if (selectedMonth.get(Calendar.YEAR) < now.get(Calendar.YEAR) ||
                 (selectedMonth.get(Calendar.YEAR) == now.get(Calendar.YEAR) && selectedMonth.get(Calendar.MONTH) < now.get(Calendar.MONTH))) {
@@ -198,18 +198,18 @@ class MoodFragment : Fragment() {
         val month = selectedMonth.get(Calendar.MONTH)
         val analytics = com.example.habittracker.util.MoodMonthlyAnalyticsUtils.calculate(latestMoods, year, month)
         val currentBinding = _binding ?: return
-        currentBinding.textMonthTitle.text = java.text.SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(selectedMonth.time)
+        requireNotNull(currentBinding.textMonthTitle).text = java.text.SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(selectedMonth.time)
         val now = Calendar.getInstance()
-        currentBinding.buttonNextMonth.isEnabled =
+        requireNotNull(currentBinding.buttonNextMonth).isEnabled =
             year < now.get(Calendar.YEAR) || (year == now.get(Calendar.YEAR) && month < now.get(Calendar.MONTH))
-        currentBinding.textMonthSummary.text = if (analytics.checkInCount == 0) {
+        requireNotNull(currentBinding.textMonthSummary).text = if (analytics.checkInCount == 0) {
             getString(com.example.habittracker.R.string.mood_month_empty)
         } else {
             getString(com.example.habittracker.R.string.mood_month_summary,
                 analytics.checkInCount, analytics.daysWithCheckIns,
                 analytics.averageScore ?: 0f, analytics.mostFrequentEmoji.orEmpty())
         }
-        val grid = currentBinding.moodCalendarGrid
+        val grid = requireNotNull(currentBinding.moodCalendarGrid)
         grid.removeAllViews()
         val weekdays = DateFormatSymbols.getInstance(Locale.getDefault()).shortWeekdays
         val header = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
