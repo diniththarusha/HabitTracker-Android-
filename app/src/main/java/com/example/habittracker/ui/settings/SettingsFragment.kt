@@ -122,8 +122,8 @@ class SettingsFragment : Fragment() {
         loadSettings()
     }
 
-    private fun getRepository(): RoomHabitTrackerRepository {
-        return repository ?: error("Settings repository has not finished loading")
+    private suspend fun getRepository(): RoomHabitTrackerRepository {
+        return repository ?: RoomRepositoryProvider.get(requireContext()).also { repository = it }
     }
 
     private fun loadSettings() {
