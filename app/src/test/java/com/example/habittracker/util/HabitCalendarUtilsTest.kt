@@ -52,6 +52,33 @@ class HabitCalendarUtilsTest {
         assertEquals(3, result.completionPercent)
     }
 
+    @Test fun scheduledCalendarExcludesRestDaysFromDenominator() {
+        val result = HabitCalendarUtils.summarize(
+            2026, Calendar.DECEMBER,
+            setOf("2026-12-14", "2026-12-16"),
+            date(2026, Calendar.DECEMBER, 16),
+            TimeZone.getTimeZone("UTC"),
+            setOf(Calendar.MONDAY, Calendar.WEDNESDAY)
+        )
+        assertEquals(3, result.elapsedDays)
+        assertEquals(2, result.dueDays)
+        assertEquals(2, result.completedDueDays)
+        assertEquals(100, result.completionPercent)
+        assertEquals(HabitDayStatus.NOT_SCHEDULED, result.days[1].status)
+    }
+
+    @Test fun completedHistoryRemainsVisibleAfterScheduleChanges() {
+        val result = HabitCalendarUtils.summarize(
+            2026, Calendar.DECEMBER,
+            setOf("2026-12-15"),
+            date(2026, Calendar.DECEMBER, 16),
+            TimeZone.getTimeZone("UTC"),
+            setOf(Calendar.MONDAY, Calendar.WEDNESDAY)
+        )
+        assertEquals(HabitDayStatus.COMPLETED, result.days[14].status)
+        assertEquals(0, result.completedDueDays)
+    }
+
     @Test fun futureMonthHasNoElapsedDays() {
         val result = HabitCalendarUtils.summarize(
             2027, Calendar.JANUARY, emptySet(),
