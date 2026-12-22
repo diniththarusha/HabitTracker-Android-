@@ -42,9 +42,10 @@ class HabitsListAdapter(
         holder.binding.textSchedule.text = HabitScheduleUtils.labelFor(item.scheduledDays)
         holder.binding.textSchedule.alpha = if (isDueToday) 1f else 0.65f
 
-        val streak = HabitStreakUtils.calculate(
+        val streak = HabitStreakUtils.calculateScheduled(
             completedDates = item.completedDates,
-            todayKey = DateUtils.todayKey()
+            todayKey = today,
+            scheduledDays = item.scheduledDays
         )
         holder.binding.textStreak.text = holder.itemView.context.getString(
             R.string.label_habit_streak,
