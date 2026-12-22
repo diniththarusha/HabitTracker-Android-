@@ -12,6 +12,8 @@
     <color name="colorOnSurface">#17251F</color>
     <color name="screenBackground">#F5F7F5</color>
     <color name="surface">#FFFFFF</color>
+    <color name="inputBackground">#F5F7F5</color>
+    <color name="splashBackground">#F5F7F5</color>
     <color name="textPrimary">#17251F</color>
     <color name="textSecondary">#718078</color>
     <color name="cardStroke">#E6ECE8</color>

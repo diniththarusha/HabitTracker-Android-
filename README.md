@@ -4,7 +4,6 @@
 
 A privacy-focused Android wellness app for building daily habits, recording mood check-ins, and tracking water intake. The application is designed to keep personal data on the device rather than relying on a cloud account.
 
-
 > An offline-first Android application designed to help users build healthier daily habits, track moods, and stay hydrated—all without relying on external servers.
 
 ![Kotlin](https://img.shields.io/badge/kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
@@ -22,11 +21,14 @@ Unlike many health apps that require internet connectivity and cloud accounts, t
 
 ## 📸 Screenshots
 
-Here is a glimpse of the application's user interface:
+A look at the app's main screens:
 
-| Home Dashboard | Habit Tracker | Mood & Hydration |
-|:---:|:---:|:---:|
-| <img src="screenshots/home.png" width="250" alt="Home Screen"> | <img src="screenshots/habits.png" width="250" alt="Habit Tracker"> | <img src="screenshots/mood.png" width="250" alt="Mood Tracker"> |
+<p align="center">
+  <img src="docs/images/home.webp" height="320" alt="Home screen">
+  <img src="docs/images/habits.webp" height="320" alt="Habits screen">
+  <img src="docs/images/mood.webp" height="320" alt="Mood screen">
+  <img src="docs/images/settings.webp" height="320" alt="Settings screen">
+</p>
 
 ---
 

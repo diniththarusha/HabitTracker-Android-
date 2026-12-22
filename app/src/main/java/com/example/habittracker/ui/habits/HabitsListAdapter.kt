@@ -10,12 +10,14 @@ import com.example.habittracker.data.model.Habit
 import com.example.habittracker.databinding.ItemHabitBinding
 import com.example.habittracker.util.DateUtils
 import com.example.habittracker.util.HabitStreakUtils
+import com.example.habittracker.util.HabitScheduleUtils
 
 class HabitsListAdapter(
     private val onToggleToday: (Habit) -> Unit,
     private val onDelete: (Habit) -> Unit,
-    private val onEdit: (Habit, String) -> Unit,
-    private val onHistory: (Habit) -> Unit
+    private val onEdit: (Habit) -> Unit,
+    private val onHistory: (Habit) -> Unit,
+    private val onSchedule: (Habit) -> Unit
 ) : ListAdapter<Habit, HabitsListAdapter.VH>(Diff) {
 
     object Diff : DiffUtil.ItemCallback<Habit>() {
@@ -33,12 +35,17 @@ class HabitsListAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = getItem(position)
         holder.binding.textTitle.text = item.title
-        holder.binding.checkboxToday.isChecked =
-            item.completedDates.contains(DateUtils.todayKey())
+        val today = DateUtils.todayKey()
+        val isDueToday = HabitScheduleUtils.isDueOn(item, today)
+        holder.binding.checkboxToday.isChecked = item.completedDates.contains(today)
+        holder.binding.checkboxToday.isEnabled = isDueToday
+        holder.binding.textSchedule.text = HabitScheduleUtils.labelFor(item.scheduledDays)
+        holder.binding.textSchedule.alpha = if (isDueToday) 1f else 0.65f
 
-        val streak = HabitStreakUtils.calculate(
+        val streak = HabitStreakUtils.calculateScheduled(
             completedDates = item.completedDates,
-            todayKey = DateUtils.todayKey()
+            todayKey = today,
+            scheduledDays = item.scheduledDays
         )
         holder.binding.textStreak.text = holder.itemView.context.getString(
             R.string.label_habit_streak,
@@ -46,14 +53,10 @@ class HabitsListAdapter(
             streak.longest
         )
 
-        holder.binding.checkboxToday.setOnClickListener { onToggleToday(item) }
+        holder.binding.checkboxToday.setOnClickListener { if (isDueToday) onToggleToday(item) }
+        holder.binding.buttonSchedule.setOnClickListener { onSchedule(item) }
         holder.binding.buttonDelete.setOnClickListener { onDelete(item) }
         holder.binding.buttonHistory.setOnClickListener { onHistory(item) }
-        holder.binding.buttonEdit.setOnClickListener {
-            val newTitle = holder.binding.editTitle.text?.toString()?.trim().orEmpty()
-            if (newTitle.isNotEmpty() && newTitle != item.title) {
-                onEdit(item, newTitle)
-            }
-        }
+        holder.binding.buttonEdit.setOnClickListener { onEdit(item) }
     }
 }

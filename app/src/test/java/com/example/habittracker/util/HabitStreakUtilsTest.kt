@@ -3,6 +3,7 @@ package com.example.habittracker.util
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.TimeZone
+import java.util.Calendar
 
 class HabitStreakUtilsTest {
 
@@ -83,6 +84,55 @@ class HabitStreakUtilsTest {
             newYork
         )
         assertEquals(HabitStreak(3, 3), result)
+    }
+
+    @Test
+    fun scheduledStreakIgnoresRestDays() {
+        val result = HabitStreakUtils.calculateScheduled(
+            setOf("2026-12-14", "2026-12-16"),
+            "2026-12-16",
+            setOf(Calendar.MONDAY, Calendar.WEDNESDAY),
+            utc
+        )
+        assertEquals(HabitStreak(2, 2), result)
+    }
+
+    @Test
+    fun missedScheduledOccurrenceBreaksCurrentStreak() {
+        val result = HabitStreakUtils.calculateScheduled(
+            setOf("2026-12-07", "2026-12-14"),
+            "2026-12-16",
+            setOf(Calendar.MONDAY, Calendar.WEDNESDAY),
+            utc
+        )
+        assertEquals(HabitStreak(1, 1), result)
+    }
+
+    @Test
+    fun pendingDueTodayKeepsPreviousScheduledStreakAlive() {
+        val result = HabitStreakUtils.calculateScheduled(
+            setOf("2026-12-14"),
+            "2026-12-16",
+            setOf(Calendar.MONDAY, Calendar.WEDNESDAY),
+            utc
+        )
+        assertEquals(HabitStreak(1, 1), result)
+    }
+
+    @Test
+    fun emptyScheduleReturnsZeroWithoutSearchingForever() {
+        assertEquals(
+            HabitStreak(0, 0),
+            HabitStreakUtils.calculateScheduled(setOf(today), today, emptySet(), utc)
+        )
+    }
+
+    @Test
+    fun invalidScheduleDaysReturnZero() {
+        assertEquals(
+            HabitStreak(0, 0),
+            HabitStreakUtils.calculateScheduled(setOf(today), today, setOf(99), utc)
+        )
     }
 
     @Test
