@@ -73,7 +73,9 @@ class DashboardFragment : Fragment() {
     private fun renderDashboard(habits: List<Habit>, moods: List<MoodEntry>) {
         val today = DateUtils.todayKey()
         val progress = HabitProgressUtils.calculate(habits, today)
-        val currentStreak = habits.maxOfOrNull { HabitStreakUtils.calculate(it.completedDates, today).current } ?: 0
+        val streaks = habits.map { HabitStreakUtils.calculate(it.completedDates, today) }
+        val currentStreak = streaks.maxOfOrNull { it.current } ?: 0
+        val bestStreak = streaks.maxOfOrNull { it.longest } ?: 0
         val insights = MoodInsightsUtils.calculate(moods, System.currentTimeMillis())
         binding.textToday.text = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date())
         binding.textProgressValue.text = getString(R.string.dashboard_progress_value, progress.percentage)
@@ -86,6 +88,13 @@ class DashboardFragment : Fragment() {
         binding.textStreakValue.text = getString(R.string.dashboard_streak_value, currentStreak)
         binding.textMoodValue.text = if (insights.checkInCount == 0) getString(R.string.dashboard_mood_empty) else getString(R.string.dashboard_mood_value, insights.checkInCount)
         binding.textMoodAverage.text = insights.averageScore?.let { getString(R.string.dashboard_mood_average, it) } ?: getString(R.string.dashboard_no_average)
+        binding.textMoodFavorite.text = insights.mostFrequentEmoji?.let {
+            getString(R.string.dashboard_mood_favorite, it)
+        } ?: getString(R.string.dashboard_mood_favorite_empty)
+        binding.textStreakDetail.text = getString(R.string.dashboard_streak_best, bestStreak)
+        binding.progressToday.contentDescription = getString(
+            R.string.dashboard_progress_accessibility, progress.percentage
+        )
         val weekly = HabitWeeklyAnalytics.calculate(habits, today)
         binding.textWeeklySummary.text = if (weekly.dueDays == 0) {
             getString(R.string.dashboard_weekly_empty)

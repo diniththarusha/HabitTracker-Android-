@@ -39,4 +39,9 @@
     <string name="action_notification_settings">Notification settings</string>
     <string name="reminder_schedule_active">Reminder schedule: Active</string>
     <string name="reminder_schedule_pending">Reminder schedule: Waiting to be scheduled</string>
+    <string name="dashboard_subtitle">Build healthy routines, one day at a time.</string>
+    <string name="dashboard_streak_best">Personal best: %1$d days</string>
+    <string name="dashboard_mood_favorite">Most common: %1$s</string>
+    <string name="dashboard_mood_favorite_empty">Your mood pattern will appear here.</string>
+    <string name="dashboard_progress_accessibility">Today's habit completion: %1$d percent</string>
 </resources>
