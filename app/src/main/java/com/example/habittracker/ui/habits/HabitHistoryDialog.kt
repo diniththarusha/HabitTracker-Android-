@@ -64,7 +64,7 @@ class HabitHistoryDialog(
         root.addView(daysGrid)
 
         val legend = TextView(context).apply {
-            text = "✓ Completed     • Missed     Future"
+            text = "✓ Completed     • Missed     – Not scheduled"
             textSize = 12f
             gravity = Gravity.CENTER
             setPadding(0, dp(12), 0, dp(4))
@@ -100,14 +100,15 @@ class HabitHistoryDialog(
             val data = HabitCalendarUtils.summarize(
                 selectedMonth.get(Calendar.YEAR),
                 selectedMonth.get(Calendar.MONTH),
-                current.completedDates
+                current.completedDates,
+                scheduledDays = current.scheduledDays
             )
             monthTitle.text = DateFormatSymbols.getInstance(Locale.getDefault())
                 .months[selectedMonth.get(Calendar.MONTH)] + " " + selectedMonth.get(Calendar.YEAR)
             summary.text = context.getString(
                 com.example.habittracker.R.string.label_habit_month_summary,
-                data.completedDays,
-                data.elapsedDays,
+                data.completedDueDays,
+                data.dueDays,
                 data.completionPercent
             )
             daysGrid.removeAllViews()
@@ -116,6 +117,7 @@ class HabitHistoryDialog(
                 val label = when (day.status) {
                     HabitDayStatus.COMPLETED -> "✓\n${day.dayOfMonth}"
                     HabitDayStatus.MISSED -> "•\n${day.dayOfMonth}"
+                    HabitDayStatus.NOT_SCHEDULED -> "${day.dayOfMonth}"
                     HabitDayStatus.FUTURE -> "${day.dayOfMonth}"
                 }
                 val dayView = cell(label)
@@ -129,7 +131,8 @@ class HabitHistoryDialog(
                         dayView.setOnClickListener { editNote(dateKey) }
                     }
                     HabitDayStatus.MISSED -> dayView.setBackgroundColor(0xFFFFE7E7.toInt())
-                    HabitDayStatus.FUTURE -> dayView.alpha = 0.45f
+                    HabitDayStatus.NOT_SCHEDULED -> dayView.alpha = 0.55f
+                    HabitDayStatus.FUTURE -> dayView.alpha = 0.35f
                 }
                 daysGrid.addView(dayView, cellParams())
             }
