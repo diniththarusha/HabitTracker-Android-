@@ -43,23 +43,21 @@ class SettingsFragment : Fragment() {
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         uri ?: return@registerForActivityResult
+        val appContext = context?.applicationContext ?: return@registerForActivityResult
         lifecycleScope.launch {
             runCatching {
-                val repo = getRepository()
+                val repo = RoomRepositoryProvider.get(appContext)
+                repository = repo
                 val json = repo.createBackupJson()
                 withContext(Dispatchers.IO) {
-                    requireContext().contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
+                    appContext.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
                         it.write(json)
                     } ?: error("Unable to open backup destination")
                 }
             }.onSuccess {
-                context?.let {
-                    Toast.makeText(it, getString(com.example.habittracker.R.string.backup_export_success), Toast.LENGTH_LONG).show()
-                }
+                Toast.makeText(appContext, getString(com.example.habittracker.R.string.backup_export_success), Toast.LENGTH_LONG).show()
             }.onFailure {
-                context?.let {
-                    Toast.makeText(it, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
-                }
+                Toast.makeText(appContext, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -68,13 +66,15 @@ class SettingsFragment : Fragment() {
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri ?: return@registerForActivityResult
+        val appContext = context?.applicationContext ?: return@registerForActivityResult
         lifecycleScope.launch {
             val result = runCatching {
                 val json = withContext(Dispatchers.IO) {
-                    requireContext().contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    appContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                         ?: error("Unable to read backup file")
                 }
-                val repo = getRepository()
+                val repo = RoomRepositoryProvider.get(appContext)
+                repository = repo
                 val restored = repo.restoreBackupJson(json)
                 if (restored) {
                     val theme = repo.getThemeMode()
@@ -91,16 +91,14 @@ class SettingsFragment : Fragment() {
                 } else {
                     com.example.habittracker.R.string.backup_invalid_file
                 }
-                context?.let { Toast.makeText(it, getString(message), Toast.LENGTH_LONG).show() }
+                Toast.makeText(appContext, getString(message), Toast.LENGTH_LONG).show()
                 restoredSettings?.let { (theme, interval) ->
                     applyTheme(theme)
-                    scheduleHydrationWorker(interval)
+                    HydrationReminderScheduler(appContext).updateSchedule(interval)
                     activity?.recreate()
                 }
             }.onFailure {
-                context?.let {
-                    Toast.makeText(it, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
-                }
+                Toast.makeText(appContext, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
             }
         }
     }
