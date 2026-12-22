@@ -44,4 +44,10 @@
     <string name="dashboard_mood_favorite">Most common: %1$s</string>
     <string name="dashboard_mood_favorite_empty">Your mood pattern will appear here.</string>
     <string name="dashboard_progress_accessibility">Daily habit completion: %1$d percent</string>
+    <string name="mood_month_empty">No mood check-ins recorded this month yet.</string>
+    <string name="mood_month_summary">%1$d check-ins across %2$d days · Average %3$.1f/5 · Most common %4$s</string>
+    <string name="mood_previous_month">Previous month</string>
+    <string name="mood_next_month">Next month</string>
+    <string name="mood_calendar_day_logged">Day %1$d, %2$d mood check-ins</string>
+    <string name="mood_calendar_day_empty">Day %1$d, no mood check-ins</string>
 </resources>
