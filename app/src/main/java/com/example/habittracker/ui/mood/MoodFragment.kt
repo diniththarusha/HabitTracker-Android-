@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.LinearLayout
 import androidx.core.view.setPadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -46,13 +47,14 @@ class MoodFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupEmojiPicker()
-        binding.buttonPreviousMonth.setOnClickListener { selectedMonth.add(Calendar.MONTH, -1); renderMonthCalendar() }
+        binding.buttonPreviousMonth.setOnClickListener { selectedMonth.add(Calendar.MONTH, -1); renderMonthCalendar(); updateChart(latestMoods) }
         binding.buttonNextMonth.setOnClickListener {
             val now = Calendar.getInstance()
             if (selectedMonth.get(Calendar.YEAR) < now.get(Calendar.YEAR) ||
                 (selectedMonth.get(Calendar.YEAR) == now.get(Calendar.YEAR) && selectedMonth.get(Calendar.MONTH) < now.get(Calendar.MONTH))) {
                 selectedMonth.add(Calendar.MONTH, 1)
                 renderMonthCalendar()
+                updateChart(latestMoods)
             }
         }
 
