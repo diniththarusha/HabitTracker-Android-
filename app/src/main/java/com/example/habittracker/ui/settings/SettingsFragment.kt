@@ -153,7 +153,7 @@ class SettingsFragment : Fragment() {
                 }
                 .onFailure {
                     context?.let {
-                        Toast.makeText(it, appContext.getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
+                        Toast.makeText(it, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
                     }
                 }
         }
