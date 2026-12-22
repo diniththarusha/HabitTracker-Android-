@@ -64,7 +64,7 @@ class HabitCalendarUtilsTest {
         assertEquals(5, result.dueDays)
         assertEquals(2, result.completedDueDays)
         assertEquals(40, result.completionPercent)
-        assertEquals(HabitDayStatus.NOT_SCHEDULED, result.days[1].status)
+        assertEquals(HabitDayStatus.NOT_SCHEDULED, result.days[0].status)
     }
 
     @Test fun completedHistoryRemainsVisibleAfterScheduleChanges() {
