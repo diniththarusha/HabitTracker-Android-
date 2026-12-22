@@ -55,9 +55,9 @@ class SettingsFragment : Fragment() {
                     } ?: error("Unable to open backup destination")
                 }
             }.onSuccess {
-                Toast.makeText(appContext, getString(com.example.habittracker.R.string.backup_export_success), Toast.LENGTH_LONG).show()
+                Toast.makeText(appContext, appContext.getString(com.example.habittracker.R.string.backup_export_success), Toast.LENGTH_LONG).show()
             }.onFailure {
-                Toast.makeText(appContext, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
+                Toast.makeText(appContext, appContext.getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -80,8 +80,10 @@ class SettingsFragment : Fragment() {
                     val theme = repo.getThemeMode()
                     val interval = repo.getHydrationIntervalMinutes()
                     // Keep only startup-critical preferences mirrored while Room remains authoritative.
-                    prefsMirror.setThemeMode(theme)
-                    prefsMirror.setHydrationIntervalMinutes(interval)
+                    PrefsStorage(appContext).apply {
+                        setThemeMode(theme)
+                        setHydrationIntervalMinutes(interval)
+                    }
                     theme to interval
                 } else null
             }
@@ -91,14 +93,14 @@ class SettingsFragment : Fragment() {
                 } else {
                     com.example.habittracker.R.string.backup_invalid_file
                 }
-                Toast.makeText(appContext, getString(message), Toast.LENGTH_LONG).show()
+                Toast.makeText(appContext, appContext.getString(message), Toast.LENGTH_LONG).show()
                 restoredSettings?.let { (theme, interval) ->
                     applyTheme(theme)
                     HydrationReminderScheduler(appContext).updateSchedule(interval)
                     activity?.recreate()
                 }
             }.onFailure {
-                Toast.makeText(appContext, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
+                Toast.makeText(appContext, appContext.getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -151,7 +153,7 @@ class SettingsFragment : Fragment() {
                 }
                 .onFailure {
                     context?.let {
-                        Toast.makeText(it, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
+                        Toast.makeText(it, appContext.getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
                     }
                 }
         }
@@ -275,7 +277,7 @@ class SettingsFragment : Fragment() {
 
     private fun showSettingsError() {
         context?.let {
-            Toast.makeText(it, getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
+            Toast.makeText(it, appContext.getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
         }
     }
 
