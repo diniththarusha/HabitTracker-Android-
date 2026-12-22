@@ -276,9 +276,12 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showSettingsError() {
-        context?.let {
-            Toast.makeText(it, appContext.getString(com.example.habittracker.R.string.backup_operation_failed), Toast.LENGTH_LONG).show()
-        }
+        val currentContext = context ?: return
+        Toast.makeText(
+            currentContext,
+            currentContext.getString(com.example.habittracker.R.string.backup_operation_failed),
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     override fun onDestroyView() {
