@@ -1,32 +1,34 @@
 package com.example.habittracker.ui.habits
 
+import android.app.AlertDialog
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.app.AlertDialog
-import android.text.InputType
 import android.widget.EditText
-import java.util.Calendar
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.habittracker.data.PrefsStorage
-import com.example.habittracker.data.HabitTrackerRepository
-import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.data.model.Habit
+import com.example.habittracker.data.room.RoomHabitTrackerRepository
+import com.example.habittracker.data.room.RoomRepositoryProvider
 import com.example.habittracker.databinding.FragmentHabitsBinding
 import com.example.habittracker.util.DateUtils
 import com.example.habittracker.util.HabitNoteUtils
+import com.example.habittracker.util.HabitProgressUtils
 import com.example.habittracker.util.HabitScheduleUtils
 import com.example.habittracker.widget.HabitWidgetProvider
+import kotlinx.coroutines.launch
+import java.util.Calendar
 import java.util.UUID
 
 class HabitsFragment : Fragment() {
-
     private var _binding: FragmentHabitsBinding? = null
     private val binding get() = _binding!!
-
-    private lateinit var storage: HabitTrackerRepository
+    private var storage: RoomHabitTrackerRepository? = null
+    private var latestHabits: List<Habit> = emptyList()
     private lateinit var adapter: HabitsListAdapter
 
     override fun onCreateView(
@@ -38,54 +40,66 @@ class HabitsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        storage = PrefsHabitTrackerRepository(PrefsStorage(requireContext()))
-
         adapter = HabitsListAdapter(
-            onToggleToday = { habit ->
-                val habits = storage.getHabits()
-                val idx = habits.indexOfFirst { it.id == habit.id }
-                if (idx >= 0) {
-                    val today = DateUtils.todayKey()
-                    val updated = habits[idx].copy(completedDates = habits[idx].completedDates.toMutableSet().apply {
-                        if (contains(today)) remove(today) else add(today)
-                    })
-                    habits[idx] = updated
-                    storage.saveHabits(habits)
-                    refresh()
-                    HabitWidgetProvider.sendRefreshBroadcast(requireContext())
-                    // The completion is already saved above; the note prompt is optional.
-                    if (updated.completedDates.contains(today)) promptForNote(updated, today)
-                }
-            },
-            onDelete = { habit ->
-                val habits = storage.getHabits().filter { it.id != habit.id }
-                storage.saveHabits(habits)
-                refresh()
-                HabitWidgetProvider.sendRefreshBroadcast(requireContext())
-            },
-            onSchedule = { habit -> showSchedulePicker(habit) },
-            onHistory = { habit ->
-                HabitHistoryDialog(
-                    context = requireContext(),
-                    habit = habit,
-                    loadHabit = { storage.getHabits().firstOrNull { it.id == habit.id } },
-                    onNoteChanged = { dateKey, note -> saveNote(habit.id, dateKey, note) }
-                ).show()
-            },
-            onEdit = { habit -> showEditHabitDialog(habit) }
+            onToggleToday = ::toggleToday,
+            onDelete = ::deleteHabit,
+            onSchedule = { showSchedulePicker(it) },
+            onHistory = ::showHistory,
+            onEdit = ::showEditHabitDialog
         )
-
         binding.recyclerHabits.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerHabits.adapter = adapter
-
         binding.buttonAddHabit.setOnClickListener {
             val title = binding.inputHabitTitle.text?.toString()?.trim().orEmpty()
             if (title.isNotEmpty()) {
-                showSchedulePicker(Habit(id = UUID.randomUUID().toString(), title = title), isNewHabit = true)
+                showSchedulePicker(Habit(id = UUID.randomUUID().toString(), title = title), true)
+            } else {
+                binding.inputHabitTitle.error = getString(com.example.habittracker.R.string.hint_add_habit)
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { getRepository() }
+                .onSuccess { refresh() }
+                .onFailure { showStorageError(it) }
+        }
+    }
 
-        refresh()
+    private suspend fun getRepository(): RoomHabitTrackerRepository =
+        storage ?: RoomRepositoryProvider.get(requireContext()).also { storage = it }
+
+    private fun toggleToday(habit: Habit) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val today = DateUtils.todayKey()
+                val updated = getRepository().toggleHabitCompletion(habit.id, today) ?: return@launch
+                refresh()
+                HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+                if (updated.completedDates.contains(today)) promptForNote(updated, today)
+            } catch (error: Exception) {
+                showStorageError(error)
+            }
+        }
+    }
+
+    private fun deleteHabit(habit: Habit) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                getRepository().deleteHabit(habit.id)
+                refresh()
+                HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+            } catch (error: Exception) {
+                showStorageError(error)
+            }
+        }
+    }
+
+    private fun showHistory(habit: Habit) {
+        HabitHistoryDialog(
+            context = requireContext(),
+            habit = habit,
+            loadHabit = { latestHabits.firstOrNull { it.id == habit.id } },
+            onNoteChanged = { dateKey, note -> saveNote(habit.id, dateKey, note) }
+        ).show()
     }
 
     private fun showEditHabitDialog(habit: Habit) {
@@ -105,7 +119,6 @@ class HabitsFragment : Fragment() {
             .setNegativeButton(com.example.habittracker.R.string.action_cancel, null)
             .setPositiveButton(com.example.habittracker.R.string.action_save, null)
             .create()
-
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val newTitle = input.text?.toString()?.trim().orEmpty()
@@ -113,15 +126,16 @@ class HabitsFragment : Fragment() {
                     input.error = "Enter a habit name"
                     return@setOnClickListener
                 }
-                val habits = storage.getHabits()
-                val index = habits.indexOfFirst { it.id == habit.id }
-                if (index >= 0) {
-                    habits[index] = habits[index].copy(title = newTitle)
-                    storage.saveHabits(habits)
-                    refresh()
-                    HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        getRepository().updateHabit(habit.id) { it.copy(title = newTitle) }
+                        refresh()
+                        HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+                        dialog.dismiss()
+                    } catch (error: Exception) {
+                        showStorageError(error)
+                    }
                 }
-                dialog.dismiss()
             }
         }
         dialog.show()
@@ -143,20 +157,23 @@ class HabitsFragment : Fragment() {
             .setNegativeButton(com.example.habittracker.R.string.action_cancel, null)
             .setPositiveButton(com.example.habittracker.R.string.action_save) { _, _ ->
                 if (selected.isEmpty()) {
-                    android.widget.Toast.makeText(requireContext(), "Select at least one day.", android.widget.Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Select at least one day.", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                val habits = storage.getHabits()
-                val updated = habit.copy(scheduledDays = selected.toSet())
-                if (isNewHabit) habits.add(updated) else {
-                    val index = habits.indexOfFirst { it.id == habit.id }
-                    if (index < 0) return@setPositiveButton
-                    habits[index] = updated
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        val updated = habit.copy(scheduledDays = selected.toSet())
+                        if (isNewHabit) getRepository().saveHabit(updated)
+                        else getRepository().updateHabit(habit.id) { current ->
+                            current.copy(scheduledDays = selected.toSet())
+                        }
+                        if (isNewHabit) binding.inputHabitTitle.setText("")
+                        refresh()
+                        HabitWidgetProvider.sendRefreshBroadcast(requireContext())
+                    } catch (error: Exception) {
+                        showStorageError(error)
+                    }
                 }
-                storage.saveHabits(habits)
-                if (isNewHabit) binding.inputHabitTitle.setText("")
-                refresh()
-                HabitWidgetProvider.sendRefreshBroadcast(requireContext())
             }
             .show()
     }
@@ -171,38 +188,48 @@ class HabitsFragment : Fragment() {
         )
     }
 
-    /** Saves or deletes (blank text) a note without touching the habit's completions. */
     private fun saveNote(habitId: String, dateKey: String, text: String) {
-        val habits = storage.getHabits()
-        val idx = habits.indexOfFirst { it.id == habitId }
-        if (idx < 0) return
-        val habit = habits[idx]
-        habits[idx] = habit.copy(
-            completionNotes = HabitNoteUtils.withNote(
-                habit.completionNotes, habit.completedDates, dateKey, text
-            )
-        )
-        storage.saveHabits(habits)
-        if (_binding != null) refresh()
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                getRepository().setHabitCompletionNote(habitId, dateKey, text)
+                refresh()
+            } catch (error: Exception) {
+                showStorageError(error)
+            }
+        }
     }
 
-    private fun refresh() {
-        val habits = storage.getHabits()
+    private suspend fun refresh() {
+        val habits = getRepository().getHabits()
+        latestHabits = habits
+        val currentBinding = _binding ?: return
         adapter.submitList(habits)
-        val today = DateUtils.todayKey()
-        val progress = com.example.habittracker.util.HabitProgressUtils.calculate(habits, today)
-        val completed = progress.completedHabits
-        val percent = progress.percentage
-        binding.textProgress.text = "$percent% today"
-        binding.textProgressDetail?.text = when {
+        val progress = HabitProgressUtils.calculate(habits, DateUtils.todayKey())
+        currentBinding.textProgress.text = "${progress.percentage}% today"
+        currentBinding.textProgressDetail?.text = when {
             habits.isEmpty() -> getString(com.example.habittracker.R.string.habits_progress_empty)
             progress.totalHabits == 0 -> getString(com.example.habittracker.R.string.habits_none_due_today)
-            completed == progress.totalHabits -> getString(com.example.habittracker.R.string.habits_progress_complete, completed)
-            else -> getString(com.example.habittracker.R.string.habits_progress_remaining, completed, progress.totalHabits)
+            progress.completedHabits == progress.totalHabits ->
+                getString(com.example.habittracker.R.string.habits_progress_complete, progress.completedHabits)
+            else -> getString(
+                com.example.habittracker.R.string.habits_progress_remaining,
+                progress.completedHabits,
+                progress.totalHabits
+            )
         }
-        binding.textEmptyHabits?.visibility = if (habits.isEmpty()) View.VISIBLE else View.GONE
-        binding.recyclerHabits.visibility = if (habits.isEmpty()) View.GONE else View.VISIBLE
-        binding.progressBar.progress = percent
+        currentBinding.textEmptyHabits?.visibility = if (habits.isEmpty()) View.VISIBLE else View.GONE
+        currentBinding.recyclerHabits.visibility = if (habits.isEmpty()) View.GONE else View.VISIBLE
+        currentBinding.progressBar.progress = progress.percentage
+    }
+
+    private fun showStorageError(error: Throwable) {
+        if (_binding == null || !isAdded) return
+        android.util.Log.e("HabitsFragment", "Room operation failed", error)
+        Toast.makeText(
+            requireContext(),
+            "Unable to access your saved habits. Your existing data has been preserved.",
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     override fun onDestroyView() {
@@ -210,5 +237,3 @@ class HabitsFragment : Fragment() {
         _binding = null
     }
 }
-
-

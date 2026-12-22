@@ -102,7 +102,7 @@ class RoomHabitTrackerRepositoryTest {
             original.id, "2026-12-21", "  Long walk  "
         )
         assertEquals("Long walk", withNote?.completionNotes?.get("2026-12-21"))
-        assertEquals(original.completedDates, withNote?.completedDates)
+        assertEquals(setOf("2026-12-20", "2026-12-21"), withNote?.completedDates)
         assertEquals(original.scheduledDays, withNote?.scheduledDays)
 
         // Notes cannot be added to an incomplete date.
