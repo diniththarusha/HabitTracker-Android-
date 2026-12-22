@@ -43,5 +43,5 @@
     <string name="dashboard_streak_best">Personal best: %1$d days</string>
     <string name="dashboard_mood_favorite">Most common: %1$s</string>
     <string name="dashboard_mood_favorite_empty">Your mood pattern will appear here.</string>
-    <string name="dashboard_progress_accessibility">Today's habit completion: %1$d percent</string>
+    <string name="dashboard_progress_accessibility">Daily habit completion: %1$d percent</string>
 </resources>
