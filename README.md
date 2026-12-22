@@ -24,10 +24,10 @@ Unlike many health apps that require internet connectivity and cloud accounts, t
 A look at the app's main screens:
 
 <p align="center">
-  <img src="docs/images/home.webp" width="150" alt="Home screen">
-  <img src="docs/images/habits.webp" width="150" alt="Habits screen">
-  <img src="docs/images/mood.webp" width="150" alt="Mood screen">
-  <img src="docs/images/settings.webp" width="150" alt="Settings screen">
+  <img src="docs/images/home.webp" height="320" alt="Home screen">
+  <img src="docs/images/habits.webp" height="320" alt="Habits screen">
+  <img src="docs/images/mood.webp" height="320" alt="Mood screen">
+  <img src="docs/images/settings.webp" height="320" alt="Settings screen">
 </p>
 
 ---
