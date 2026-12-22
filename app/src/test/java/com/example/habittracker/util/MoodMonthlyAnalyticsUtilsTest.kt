@@ -39,7 +39,14 @@ class MoodMonthlyAnalyticsUtilsTest {
 
     @Test fun calculate_calendarCellsAreCompleteWeeksAndContainEveryDay() {
         val result = MoodMonthlyAnalyticsUtils.calculate(emptyList(), 2026, Calendar.MARCH, utc)
-        assertEquals(35, result.calendarCells.size)
+        val firstDay = Calendar.getInstance(utc).apply {
+            clear()
+            set(2026, Calendar.MARCH, 1, 0, 0, 0)
+        }
+        val expectedLeadingCells =
+            (firstDay.get(Calendar.DAY_OF_WEEK) - firstDay.firstDayOfWeek + 7) % 7
+        val expectedCellCount = ((expectedLeadingCells + 31 + 6) / 7) * 7
+        assertEquals(expectedCellCount, result.calendarCells.size)
         assertEquals((1..31).toList(), result.calendarCells.mapNotNull { it.dayOfMonth })
         assertTrue(result.calendarCells.size % 7 == 0)
     }
