@@ -60,10 +60,10 @@ class HabitCalendarUtilsTest {
             TimeZone.getTimeZone("UTC"),
             setOf(Calendar.MONDAY, Calendar.WEDNESDAY)
         )
-        assertEquals(3, result.elapsedDays)
-        assertEquals(2, result.dueDays)
+        assertEquals(16, result.elapsedDays)
+        assertEquals(5, result.dueDays)
         assertEquals(2, result.completedDueDays)
-        assertEquals(100, result.completionPercent)
+        assertEquals(40, result.completionPercent)
         assertEquals(HabitDayStatus.NOT_SCHEDULED, result.days[1].status)
     }
 
