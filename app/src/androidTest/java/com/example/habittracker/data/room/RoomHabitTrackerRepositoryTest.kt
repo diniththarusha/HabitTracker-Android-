@@ -81,6 +81,43 @@ class RoomHabitTrackerRepositoryTest {
     }
 
     @Test
+    fun toggleCompletionAndUpdateNoteAreAtomicAndPreserveOtherHabitFields() = runBlocking {
+        val original = Habit(
+            id = "habit-atomic",
+            title = "Walk",
+            description = "Evening walk",
+            completedDates = mutableSetOf("2026-12-20"),
+            completionNotes = mapOf("2026-12-20" to "Park walk"),
+            scheduledDays = setOf(2, 4, 6)
+        )
+        repository.saveHabit(original)
+
+        val completed = repository.toggleHabitCompletion(original.id, "2026-12-21")
+        assertEquals(
+            original.copy(completedDates = mutableSetOf("2026-12-20", "2026-12-21")),
+            completed
+        )
+
+        val withNote = repository.setHabitCompletionNote(
+            original.id, "2026-12-21", "  Long walk  "
+        )
+        assertEquals("Long walk", withNote?.completionNotes?.get("2026-12-21"))
+        assertEquals(original.completedDates, withNote?.completedDates)
+        assertEquals(original.scheduledDays, withNote?.scheduledDays)
+
+        // Notes cannot be added to an incomplete date.
+        val withoutInvalidNote = repository.setHabitCompletionNote(
+            original.id, "2026-12-22", "Should not be stored"
+        )
+        assertFalse(withoutInvalidNote?.completionNotes?.containsKey("2026-12-22") == true)
+
+        // Toggling the completed date off removes only that date and its note.
+        val toggledOff = repository.toggleHabitCompletion(original.id, "2026-12-21")
+        assertEquals(setOf("2026-12-20"), toggledOff?.completedDates)
+        assertEquals(mapOf("2026-12-20" to "Park walk"), toggledOff?.completionNotes)
+    }
+
+    @Test
     fun updateAndDeleteHabitHandleMissingRecords() = runBlocking {
         assertNull(repository.updateHabit("missing") { it.copy(title = "No-op") })
         repository.deleteHabit("missing")

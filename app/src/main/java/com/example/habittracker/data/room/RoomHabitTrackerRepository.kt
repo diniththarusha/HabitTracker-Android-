@@ -5,6 +5,7 @@ import com.example.habittracker.data.BackupCodec
 import com.example.habittracker.data.PrefsStorage
 import com.example.habittracker.data.model.Habit
 import com.example.habittracker.data.model.MoodEntry
+import com.example.habittracker.util.HabitNoteUtils
 
 /**
  * Coroutine-first persistence API for Room.
@@ -45,6 +46,42 @@ class RoomHabitTrackerRepository(
 
     suspend fun deleteHabit(id: String) {
         database.habitDao().deleteById(id)
+    }
+
+    /**
+     * Toggles one completion against the latest stored habit in a transaction.
+     * Removing a completion also removes its optional note.
+     */
+    suspend fun toggleHabitCompletion(id: String, dateKey: String): Habit? =
+        updateHabit(id) { current ->
+            val completedDates = current.completedDates.toMutableSet()
+            val notes = current.completionNotes.orEmpty().toMutableMap()
+            if (completedDates.add(dateKey)) {
+                // A newly completed date starts without a note.
+            } else {
+                completedDates.remove(dateKey)
+                notes.remove(dateKey)
+            }
+            current.copy(
+                completedDates = completedDates,
+                completionNotes = notes.takeIf { it.isNotEmpty() }
+            )
+        }
+
+    /** Saves or clears a note without changing completion history. */
+    suspend fun setHabitCompletionNote(
+        id: String,
+        dateKey: String,
+        rawNote: String?
+    ): Habit? = updateHabit(id) { current ->
+        current.copy(
+            completionNotes = HabitNoteUtils.withNote(
+                current.completionNotes,
+                current.completedDates,
+                dateKey,
+                rawNote
+            ).takeIf { it.isNotEmpty() }
+        )
     }
 
     suspend fun getMoods(): List<MoodEntry> =
