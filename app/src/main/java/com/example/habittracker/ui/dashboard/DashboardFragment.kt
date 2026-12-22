@@ -10,10 +10,13 @@ import android.widget.TextView
 import android.view.Gravity
 import android.util.TypedValue
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.example.habittracker.data.model.Habit
+import com.example.habittracker.data.model.MoodEntry
+import com.example.habittracker.data.room.RoomRepositoryProvider
+import kotlinx.coroutines.launch
 import androidx.navigation.fragment.findNavController
 import com.example.habittracker.R
-import com.example.habittracker.data.PrefsStorage
-import com.example.habittracker.data.PrefsHabitTrackerRepository
 import com.example.habittracker.databinding.FragmentDashboardBinding
 import com.example.habittracker.util.DateUtils
 import com.example.habittracker.util.HabitProgressUtils
@@ -39,18 +42,35 @@ class DashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.buttonOpenHabits.setOnClickListener { findNavController().navigate(R.id.habitsFragment) }
         binding.buttonLogMood.setOnClickListener { findNavController().navigate(R.id.moodFragment) }
-        renderDashboard()
+        loadDashboard()
     }
 
     override fun onResume() {
         super.onResume()
-        if (_binding != null) renderDashboard()
+        if (_binding != null) loadDashboard()
     }
 
-    private fun renderDashboard() {
-        val repository = PrefsHabitTrackerRepository(PrefsStorage(requireContext()))
-        val habits = repository.getHabits()
-        val moods = repository.getMoods()
+    private fun loadDashboard() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val repository = RoomRepositoryProvider.get(requireContext())
+                val habits = repository.getHabits()
+                val moods = repository.getMoods()
+                if (_binding != null) renderDashboard(habits, moods)
+            } catch (error: Exception) {
+                if (_binding != null && isAdded) {
+                    android.util.Log.e("DashboardFragment", "Unable to load dashboard data", error)
+                    android.widget.Toast.makeText(
+                        requireContext(),
+                        "Unable to load your dashboard data. Your saved data has been preserved.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun renderDashboard(habits: List<Habit>, moods: List<MoodEntry>) {
         val today = DateUtils.todayKey()
         val progress = HabitProgressUtils.calculate(habits, today)
         val currentStreak = habits.maxOfOrNull { HabitStreakUtils.calculate(it.completedDates, today).current } ?: 0
