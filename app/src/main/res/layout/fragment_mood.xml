@@ -127,9 +127,7 @@
                         android:layout_height="44dp"
                         android:contentDescription="@string/mood_previous_month"
                         android:text="‹"
-                        android:textSize="24sp"
-                        app:insetTop="0dp"
-                        app:insetBottom="0dp" />
+                        android:textSize="24sp" />
                     <TextView
                         android:id="@+id/text_month_title"
                         android:layout_width="0dp"
@@ -146,9 +144,7 @@
                         android:layout_height="44dp"
                         android:contentDescription="@string/mood_next_month"
                         android:text="›"
-                        android:textSize="24sp"
-                        app:insetTop="0dp"
-                        app:insetBottom="0dp" />
+                        android:textSize="24sp" />
                 </LinearLayout>
                 <TextView
                     android:id="@+id/text_month_summary"
