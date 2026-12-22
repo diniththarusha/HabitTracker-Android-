@@ -29,9 +29,12 @@ object HabitStreakUtils {
         todayKey: String,
         scheduledDays: Set<Int>?,
         timeZone: TimeZone = TimeZone.getDefault()
-    ): HabitStreak = calculateInternal(
-        completedDates, todayKey, scheduledDays ?: HabitScheduleUtils.ALL_DAYS, timeZone
-    )
+    ): HabitStreak {
+        val selectedDays = scheduledDays ?: HabitScheduleUtils.ALL_DAYS
+        val validDays = selectedDays.intersect(HabitScheduleUtils.ALL_DAYS)
+        if (validDays.isEmpty()) return HabitStreak(0, 0)
+        return calculateInternal(completedDates, todayKey, validDays, timeZone)
+    }
 
     private fun calculateInternal(
         completedDates: Set<String>,
