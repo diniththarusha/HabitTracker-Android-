@@ -100,7 +100,7 @@ class HabitStreakUtilsTest {
     @Test
     fun missedScheduledOccurrenceBreaksCurrentStreak() {
         val result = HabitStreakUtils.calculateScheduled(
-            setOf("2026-12-09", "2026-12-14"),
+            setOf("2026-12-07", "2026-12-14"),
             "2026-12-16",
             setOf(Calendar.MONDAY, Calendar.WEDNESDAY),
             utc
